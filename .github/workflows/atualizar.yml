@@ -27,6 +27,7 @@ jobs:
       - name: Buscar os dados públicos e gerar os arquivos
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USUARIO_GITHUB: ${{ github.repository_owner }}
         run: python scripts/atualizar.py
 
       - name: Salvar no repositório se algo mudou
