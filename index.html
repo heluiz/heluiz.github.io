@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Planetário de heluiz</title>
+<meta name="description" content="Os repositórios públicos de heluiz no GitHub como um sistema solar em 3D. Cada planeta é um repositório.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Planetário de heluiz">
+<meta property="og:description" content="Os repositórios públicos de heluiz no GitHub como um sistema solar em 3D. Cada planeta é um repositório.">
+<meta property="og:url" content="https://heluiz.github.io/">
+<meta property="og:image" content="https://heluiz.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070d'/%3E%3Cellipse cx='32' cy='33' rx='26' ry='10' fill='none' stroke='%23ece7da' stroke-opacity='.55' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='33' r='10' fill='%23f6b84b'/%3E%3Ccircle cx='54' cy='29' r='5' fill='%233572A5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE   ocasião: uma página pessoal tratada como instrumento de observatório, noturna, calma e exata
+   IDEA    um planetário mecânico (orrery) da conta no GitHub: o perfil é o sol, cada repositório um planeta na sua própria órbita
+   PICTURE o sistema em 3D ao vivo, tela cheia: planetas listrados pelas linguagens, anéis para releases, luas para pull requests, o fork como cometa
+   COLOUR  espaço profundo #05070d, tinta marfim #ece7da, luz do sol #f6b84b como único destaque; cores de linguagem só nos planetas
+   TYPE    Fraunces no nome e nos títulos, Inter no texto, JetBrains Mono nos nomes dos repositórios
+   LAYOUT  notebook: cena inteira, nome no canto superior esquerdo, legenda embaixo à esquerda, linha do tempo no rodapé, detalhes à direita; celular: nome compacto, cena, linha do tempo, detalhes como folha inferior */
+:root{color-scheme:dark;--ceu:#05070d;--tinta:#ece7da;--tinta2:#b6bbc6;--tinta3:#8a91a1;--sol:#f6b84b;--sol2:#ffd98a;--linha:rgba(236,231,218,.13);--vidro:rgba(8,11,20,.74);--borda:rgba(236,231,218,.13);--pw:min(410px,36vw);--f-tit:"Fraunces",Georgia,"Times New Roman",serif;--f-txt:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ceu);color:var(--tinta);font:15px/1.5 var(--f-txt);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sol);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#pular{position:fixed;left:12px;top:-60px;z-index:30;padding:10px 14px;border-radius:10px;background:var(--sol);color:#1a1205;font-weight:600;text-decoration:none}
+#pular:focus{top:12px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#gl.arrasto{cursor:grabbing}
+#gl.sobre{cursor:pointer}
+#rotulos{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.rot{position:absolute;left:0;top:0;pointer-events:auto;padding:2px 8px 3px;border-radius:7px;font:500 13px/1.3 var(--f-mono);color:var(--tinta2);text-align:center;white-space:nowrap;text-shadow:0 0 3px #05070d,0 0 8px #05070d,0 0 14px #05070d;will-change:transform;transition:color .2s,opacity .3s}
+.rot .s{display:none;font:400 13px/1.35 var(--f-txt);color:var(--tinta3)}
+.rot:hover,.rot.ativo{color:var(--tinta);background:rgba(5,7,13,.78);box-shadow:inset 0 0 0 1px var(--borda);text-shadow:none}
+.rot.ativo .s{display:block}
+.rot.apagado{opacity:.3}
+.rot.oculto{visibility:hidden}
+.rot.sol{font:italic 600 16px/1.2 var(--f-tit);color:var(--sol2)}
+#mira{position:fixed;left:0;top:0;width:20px;height:20px;pointer-events:none;opacity:0;transition:opacity .35s;z-index:1}
+#mira.on{opacity:1}
+#mira i{position:absolute;width:10px;height:10px;border:1.5px solid var(--sol)}
+#mira i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+#mira i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#mira i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+#mira i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+</style>
+<a id="pular" href="#lista">Ir para a lista de repositórios</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="rotulos" aria-label="Repositórios na cena"></div>
+<div id="mira" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<style>
+#topo{position:fixed;left:22px;top:18px;z-index:3;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"av nome" "av desde" "num num" "fonte fonte";column-gap:14px;align-items:center;max-width:min(620px,calc(100vw - 640px));min-width:min(360px,calc(100vw - 44px));pointer-events:none;text-shadow:0 0 12px #05070d}
+#topo>*{pointer-events:auto}
+#avatar{grid-area:av;width:58px;height:58px;border-radius:50%;background:#10141f;box-shadow:0 0 0 1.5px var(--sol),0 0 26px rgba(246,184,75,.35)}
+#topo h1{grid-area:nome;align-self:end;margin:0;font:600 42px/1 var(--f-tit);letter-spacing:-.02em}
+#desde{grid-area:desde;align-self:start;margin:4px 0 0;color:var(--tinta2);font-size:14px}
+#numeros{grid-area:num;display:flex;flex-wrap:wrap;gap:6px 26px;margin:14px 0 0}
+#numeros div{display:flex;flex-direction:column}
+#numeros dt{order:2;color:var(--tinta3);font-size:13px;line-height:1.25}
+#numeros dd{order:1;margin:0;font:600 27px/1.1 var(--f-tit);white-space:nowrap}
+#fonte{grid-area:fonte;margin:10px 0 0;color:var(--tinta3);font-size:13px}
+#fonte button,#fonte a{color:var(--sol2);text-decoration:underline;text-underline-offset:3px;margin-left:4px}
+#ferramentas{position:fixed;top:18px;right:20px;z-index:4;display:flex;gap:6px;transition:right .45s cubic-bezier(.2,.8,.2,1)}
+body.com-painel #ferramentas{right:calc(var(--pw) + 34px)}
+.bt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;background:var(--vidro);box-shadow:inset 0 0 0 1px var(--borda);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--tinta2);font-size:14px;white-space:nowrap}
+.bt:hover{color:var(--tinta);box-shadow:inset 0 0 0 1px rgba(236,231,218,.32)}
+.bt svg{width:18px;height:18px;flex:none}
+.bt kbd{font:500 13px var(--f-mono);color:var(--tinta3)}
+</style>
+<header id="topo">
+  <img id="avatar" alt="Avatar de heluiz no GitHub" width="58" height="58">
+  <h1 id="nome">heluiz</h1>
+  <p id="desde"></p>
+  <dl id="numeros"></dl>
+  <p id="fonte"></p>
+</header>
+<nav id="ferramentas" aria-label="Ferramentas">
+  <button class="bt" id="b-busca" title="Buscar repositório (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Buscar</span><kbd>/</kbd></button>
+  <button class="bt" id="b-lista" title="Ver como lista (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lista</span></button>
+  <button class="bt" id="b-geral" title="Visão geral (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2"/></svg><span>Visão geral</span></button>
+  <button class="bt" id="b-ajuda" title="Como ler (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg><span>Como ler</span></button>
+</nav>
+
+<style>
+#legenda{position:fixed;left:20px;bottom:110px;z-index:2;width:312px;padding:14px 16px 12px;border-radius:16px;background:var(--vidro);box-shadow:inset 0 0 0 1px var(--borda);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#legenda h2{margin:0 0 10px;font:600 15px/1.25 var(--f-txt)}
+#barra{display:flex;gap:2px;height:8px;border-radius:99px;overflow:hidden;margin:0 0 10px}
+#barra i{display:block;height:100%}
+#langs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 10px}
+#langs button{display:flex;align-items:center;gap:8px;width:100%;padding:3px 6px;border-radius:7px;font-size:13.5px;color:var(--tinta2);text-align:left}
+#langs button:hover,#langs button[aria-pressed=true]{color:var(--tinta);background:rgba(236,231,218,.08)}
+#langs i{width:9px;height:9px;border-radius:50%;flex:none}
+#langs em{margin-left:auto;font-style:normal;color:var(--tinta3);font-variant-numeric:tabular-nums}
+#legenda .nota{margin:9px 2px 0;font-size:13px;color:var(--tinta3)}
+</style>
+<aside id="legenda" aria-labelledby="leg-t">
+  <h2 id="leg-t">Código próprio por linguagem</h2>
+  <div id="barra" aria-hidden="true"></div>
+  <ul id="langs"></ul>
+  <p class="nota">O fork fica de fora. Clique numa linguagem para ver onde ela está.</p>
+</aside>
+
+<style>
+#tempo{position:fixed;left:20px;right:20px;bottom:18px;z-index:3;height:76px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 18px 0 12px;border-radius:18px;background:var(--vidro);box-shadow:inset 0 0 0 1px var(--borda);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#b-play{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--sol);color:#1a1205;box-shadow:0 0 22px rgba(246,184,75,.35)}
+#b-play svg{width:20px;height:20px}
+#trilha{position:relative;height:58px;cursor:pointer;touch-action:none}
+#histo{position:absolute;left:0;top:2px;width:100%;height:32px}
+#cobertura{position:absolute;left:0;top:2px;height:33px;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(236,231,218,.07) 0 3px,transparent 3px 8px)}
+#base{position:absolute;left:0;right:0;top:35px;height:1px;background:rgba(236,231,218,.22)}
+#meses span{position:absolute;top:40px;font-size:13px;line-height:1.2;color:var(--tinta3);transform:translateX(-50%);white-space:nowrap}
+#meses span::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:4px;background:rgba(236,231,218,.3)}
+#marcos button{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-shadow:0 0 0 2px #0b0f1a}
+#marcos button:hover{transform:scale(1.35)}
+#cursor{position:absolute;top:-4px;bottom:0;width:2px;margin-left:-1px;background:var(--sol);border-radius:2px}
+#cursor::after{content:"";position:absolute;left:50%;top:39px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 4px rgba(246,184,75,.22)}
+#dicaT{position:absolute;bottom:62px;padding:4px 10px;border-radius:8px;background:rgba(5,7,13,.92);box-shadow:inset 0 0 0 1px var(--borda);font-size:13px;white-space:nowrap;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .15s}
+#dicaT.on{opacity:1}
+#quando{display:flex;flex-direction:column;align-items:flex-end;min-width:168px;text-align:right}
+#q-data{font:600 19px/1.2 var(--f-tit);background:none;color:var(--tinta)}
+#q-conta{font-size:13px;color:var(--tinta3);white-space:nowrap}
+#ticker{position:fixed;left:50%;bottom:108px;z-index:2;transform:translateX(-50%);width:min(620px,calc(100vw - 40px));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+#ticker p{display:flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:5px 13px;border-radius:999px;background:rgba(8,11,20,.86);box-shadow:inset 0 0 0 1px var(--borda);font-size:13.5px;color:var(--tinta2);animation:surge .35s ease both}
+#ticker p b{font-weight:600;color:var(--tinta);white-space:nowrap}
+#ticker p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ticker p i{width:8px;height:8px;border-radius:50%;flex:none}
+#ticker p.sai{animation:some .5s ease both}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+@keyframes some{to{opacity:0;transform:translateY(-6px)}}
+</style>
+<section id="tempo" aria-label="Linha do tempo da conta">
+  <button id="b-play" aria-label="Ver o sistema se formar"><svg id="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+  <div id="trilha">
+    <div id="cobertura" title="A API do GitHub só guarda os últimos 90 dias de eventos"></div>
+    <canvas id="histo" aria-hidden="true"></canvas>
+    <div id="base"></div>
+    <div id="meses" aria-hidden="true"></div>
+    <div id="marcos"></div>
+    <div id="cursor" role="slider" tabindex="0" aria-label="Data na linha do tempo"></div>
+    <div id="dicaT" aria-hidden="true"></div>
+  </div>
+  <div id="quando"><button id="q-data" title="Voltar para hoje">Hoje</button><span id="q-conta"></span></div>
+</section>
+<div id="ticker" aria-live="polite"></div>
+
+<style>
+#painel{position:fixed;top:16px;right:16px;bottom:110px;z-index:5;width:var(--pw);display:flex;flex-direction:column;border-radius:20px;background:rgba(8,11,20,.88);box-shadow:inset 0 0 0 1px var(--borda),0 24px 60px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+#painel.aberto{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#p-topo{display:flex;align-items:center;gap:12px;padding:16px 14px 14px 18px;border-bottom:1px solid var(--linha)}
+#p-mini{width:50px;height:50px;flex:none;border-radius:50%}
+#p-cab{flex:1}
+#p-titulo{margin:0;font:500 15.5px/1.3 var(--f-mono);overflow-wrap:anywhere}
+#p-sub{margin:3px 0 0;font:500 17px/1.25 var(--f-tit);color:var(--tinta2)}
+#p-sub:empty{display:none}
+#p-nav{display:flex;gap:2px;align-self:flex-start}
+.ico{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;color:var(--tinta2)}
+.ico:hover{color:var(--tinta);background:rgba(236,231,218,.08)}
+.ico svg{width:19px;height:19px}
+#p-corpo{flex:1;overflow-y:auto;padding:16px 18px 24px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(236,231,218,.2) transparent}
+.desc{margin:0 0 14px;font-size:15.5px;line-height:1.55}
+.desc .orig{color:var(--tinta3);font-size:13px;white-space:nowrap}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.selo{padding:3px 10px;border-radius:999px;font-size:13px;color:var(--tinta2);box-shadow:inset 0 0 0 1px var(--borda)}
+.selo.forte{color:#1a1205;background:var(--sol2);box-shadow:none;font-weight:600}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin:0 0 16px;padding:14px 0;border-block:1px solid var(--linha)}
+.cifras div{display:flex;flex-direction:column}
+.cifras b{font:600 23px/1.1 var(--f-tit);white-space:nowrap}
+.cifras span{font-size:13px;line-height:1.3;color:var(--tinta3)}
+.sec{margin:22px 0 8px;font:600 15px/1.25 var(--f-txt)}
+.sec small{font-weight:400;color:var(--tinta3);font-size:13px}
+.datas{margin:0 0 4px;font-size:14px;color:var(--tinta2)}
+.ling{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;margin:7px 0;font-size:14px}
+.ling span{display:flex;align-items:center;gap:8px}
+.ling span i{width:9px;height:9px;border-radius:50%;flex:none}
+.ling em{font-style:normal;color:var(--tinta3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ling .tr{grid-column:1/-1;height:5px;border-radius:9px;background:rgba(236,231,218,.08);overflow:hidden}
+.ling .tr i{display:block;height:100%;border-radius:9px}
+.lista-s{list-style:none;margin:0;padding:0}
+.lista-s li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;padding:8px 0;border-top:1px solid var(--linha);font-size:14px;line-height:1.45}
+.lista-s li:first-child{border-top:0}
+.pil{grid-row:span 2;align-self:start;margin-top:2px;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:600;color:#0b0d12;white-space:nowrap}
+.lista-s .q{color:var(--tinta3);font-size:13px}
+.lista-s .t{overflow-wrap:anywhere}
+.lista-s .rp{font-family:var(--f-mono);font-size:13px;color:var(--tinta2)}
+.dia{margin:14px 0 2px;font-size:13px;color:var(--tinta3)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--sol2);font-size:14px;padding:6px 0}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.bg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--sol);color:#1a1205;font-weight:600;text-decoration:none}
+.bg.alt{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1px var(--borda)}
+.bg svg{width:16px;height:16px}
+.nota{color:var(--tinta3);font-size:13px;margin:10px 0 0}
+.mapa{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;margin:4px 0 6px}
+.mapa i{width:13px;height:13px;border-radius:3px;background:rgba(236,231,218,.07)}
+.mapa i.v{background:transparent}
+.mapa-meses{display:grid;grid-auto-flow:column;gap:3px;font-size:13px;color:var(--tinta3);height:18px}
+.mapa-meses span{width:13px;overflow:visible;white-space:nowrap}
+.escala{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--tinta3)}
+.escala i{width:11px;height:11px;border-radius:3px}
+.dest{list-style:none;margin:0;padding:0}
+.dest li{padding:8px 0;border-top:1px solid var(--linha);font-size:14px}
+.dest li:first-child{border-top:0}
+.dest button{font:500 14px var(--f-mono);color:var(--sol2);text-align:left;overflow-wrap:anywhere}
+</style>
+<aside id="painel" aria-labelledby="p-titulo">
+  <div id="p-topo">
+    <img id="p-mini" alt="" width="50" height="50">
+    <div id="p-cab"><h2 id="p-titulo"></h2><p id="p-sub"></p></div>
+    <div id="p-nav">
+      <button class="ico" id="p-ant" title="Planeta anterior (←)" aria-label="Planeta anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14.5 6-6 6 6 6"/></svg></button>
+      <button class="ico" id="p-prox" title="Próximo planeta (→)" aria-label="Próximo planeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      <button class="ico" id="p-fechar" title="Fechar (Esc)" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div id="p-corpo"></div>
+</aside>
+
+<style>
+.veu{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding:12vh 16px 16px;background:rgba(3,4,8,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.veu[hidden]{display:none}
+.caixa{width:min(620px,100%);max-height:76vh;display:flex;flex-direction:column;border-radius:18px;background:#0b0f1a;box-shadow:inset 0 0 0 1px var(--borda),0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+#busca-in{width:100%;padding:18px 20px;border:0;border-bottom:1px solid var(--linha);background:transparent;color:var(--tinta);font:16px var(--f-txt);outline:none}
+#busca-in::placeholder{color:var(--tinta3)}
+#busca-res{list-style:none;margin:0;padding:6px;overflow-y:auto}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:12px;text-align:left}
+.res[aria-selected=true],.res:hover{background:rgba(236,231,218,.08)}
+.res img{width:34px;height:34px;border-radius:50%}
+.res b{display:block;font:500 14px var(--f-mono);overflow-wrap:anywhere}
+.res span{display:block;font-size:13px;color:var(--tinta3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res em{font-style:normal;font-size:13px;color:var(--tinta3);white-space:nowrap}
+.vazio{padding:18px;color:var(--tinta3);text-align:center}
+#lista,#ajuda{place-items:stretch end;padding:0}
+.folha{width:min(760px,100%);height:100%;overflow-y:auto;padding:26px clamp(18px,4vw,40px) 40px;background:#090c15;box-shadow:inset 1px 0 0 var(--borda)}
+.folha h2{margin:0;font:600 34px/1.05 var(--f-tit);letter-spacing:-.02em}
+.folha .lead{margin:8px 0 20px;color:var(--tinta2);max-width:60ch}
+.folha-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cartoes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.cartao{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;width:100%;height:100%;padding:16px;border-radius:16px;text-align:left;background:rgba(236,231,218,.035);box-shadow:inset 0 0 0 1px var(--borda)}
+.cartao:hover{background:rgba(236,231,218,.07)}
+.cartao img{grid-row:span 4;width:56px;height:56px;border-radius:50%}
+.cartao b{font:500 14.5px/1.3 var(--f-mono);overflow-wrap:anywhere}
+.cartao .tt{font:500 16px/1.25 var(--f-tit);color:var(--tinta2)}
+.cartao p{margin:2px 0 0;font-size:14px;color:var(--tinta2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mini-barra{display:flex;gap:2px;height:5px;border-radius:9px;overflow:hidden;margin-top:8px}
+.mini-barra i{display:block;height:100%}
+.cartao .mt{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px;font-size:13px;color:var(--tinta3)}
+.cartao .mt strong{color:var(--tinta);font-weight:600}
+.leitura{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px 18px;align-items:center;margin:8px 0 26px}
+.leitura svg{width:72px;height:56px}
+.leitura h3{margin:0 0 2px;font:600 16px/1.3 var(--f-txt)}
+.leitura p{margin:0;color:var(--tinta2);font-size:14.5px}
+.atalhos{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;color:var(--tinta2)}
+.atalhos kbd{justify-self:start;padding:2px 8px;border-radius:7px;font:500 13px var(--f-mono);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--borda);white-space:nowrap}
+#dica{position:fixed;left:50%;bottom:112px;z-index:2;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(8,11,20,.86);box-shadow:inset 0 0 0 1px var(--borda);font-size:14px;color:var(--tinta2);pointer-events:none;transition:opacity .8s;white-space:nowrap}
+#dica.sai{opacity:0}
+body.sem3d #dica,body.sem3d #legenda,body.sem3d #rotulos,body.sem3d #mira,body.sem3d #b-geral{display:none}
+@media (max-width:760px){
+  :root{--pw:100vw}
+  #topo{left:14px;top:12px;grid-template-areas:"av nome" "desde desde" "num num";max-width:calc(100vw - 28px);column-gap:10px}
+  #avatar{width:40px;height:40px}
+  #topo h1{align-self:center;font-size:29px}
+  #desde{margin-top:8px;font-size:13px}
+  #numeros{gap:4px 18px;margin-top:8px}
+  #numeros dd{font-size:20px}
+  #fonte,#legenda{display:none}
+  #ferramentas{top:12px;right:12px;gap:4px}
+  .bt span,.bt kbd{display:none}
+  .bt{width:42px;height:42px;padding:0;justify-content:center}
+  body.com-painel #ferramentas{right:12px}
+  #tempo{left:10px;right:10px;bottom:10px;height:66px;gap:10px;padding:0 12px 0 8px}
+  #b-play{width:46px;height:46px}
+  #quando{min-width:0}
+  #q-data{font-size:16px}
+  #q-conta{display:none}
+  #ticker{bottom:86px}
+  #painel{top:auto;left:0;right:0;bottom:0;width:100%;height:min(60vh,600px);border-radius:22px 22px 0 0;transform:translateY(105%)}
+  #topo{transition:opacity .3s}
+  body.com-painel #topo{opacity:0;pointer-events:none}
+  body.com-painel #topo>*{pointer-events:none}
+  #p-nav .ico{width:44px;height:44px}
+  .veu{padding-top:8vh}
+  #dica{white-space:normal;width:max-content;max-width:calc(100vw - 40px);text-align:center;bottom:88px}
+}
+@media (min-width:761px) and (max-width:1180px){.bt span,.bt kbd{display:none}.bt{width:42px;padding:0;justify-content:center}}
+@media (max-width:420px){#numeros{gap:4px 14px}#numeros dd{font-size:18px}#marcos button{width:10px;height:10px;margin:-5px 0 0 -5px}}
+</style>
+<div id="busca" class="veu" hidden>
+  <div class="caixa" role="dialog" aria-modal="true" aria-label="Buscar repositório">
+    <input id="busca-in" type="search" placeholder="Buscar por nome, linguagem ou descrição" autocomplete="off" aria-controls="busca-res">
+    <ul id="busca-res" role="listbox" aria-label="Resultados"></ul>
+  </div>
+</div>
+<div id="lista" class="veu" hidden>
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="lista-t">
+    <div class="folha-topo"><h2 id="lista-t">Repositórios</h2><button class="ico" data-fecha aria-label="Fechar a lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="lead" id="lista-lead"></p>
+    <ul class="cartoes" id="cartoes"></ul>
+  </div>
+</div>
+<div id="ajuda" class="veu" hidden>
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="ajuda-t">
+    <div class="folha-topo"><h2 id="ajuda-t">Como ler este sistema</h2><button class="ico" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="lead">Cada traço do desenho vem de um número real da conta no GitHub. Só as estrelas e as nebulosas do fundo são enfeite.</p>
+    <div class="leitura">
+      <svg viewBox="0 0 72 56"><defs><radialGradient id="gs" cx=".4" cy=".4"><stop offset="0" stop-color="#fff2c8"/><stop offset=".6" stop-color="#f6b84b"/><stop offset="1" stop-color="#c0561a"/></radialGradient></defs><circle cx="36" cy="28" r="15" fill="url(#gs)"/><circle cx="36" cy="28" r="24" fill="none" stroke="#f6b84b" stroke-opacity=".25"/></svg>
+      <div><h3>O sol é o perfil</h3><p>Clique nele para ver os números da conta, o mapa de atividade e os últimos eventos.</p></div>
+      <svg viewBox="0 0 72 56" fill="none" stroke="#ece7da" stroke-opacity=".5"><circle cx="8" cy="28" r="5" fill="#f6b84b" stroke="none"/><path d="M8 28m14 0a14 14 0 0 1-14 14M8 28m32 0a32 32 0 0 1-32 32M8 28m52 0a52 52 0 0 1-52 52"/><circle cx="20" cy="35" r="3.5" fill="#3572A5" stroke="none"/><circle cx="34" cy="44" r="3.5" fill="#178600" stroke="none"/><circle cx="48" cy="52" r="3.5" fill="#e34c26" stroke="none"/></svg>
+      <div><h3>Distância até o sol = último push</h3><p>Cada repositório próprio tem a sua órbita. Quanto mais perto do sol, mais recente foi o último push.</p></div>
+      <svg viewBox="0 0 72 56"><defs><clipPath id="cp"><circle cx="36" cy="28" r="20"/></clipPath></defs><g clip-path="url(#cp)"><rect x="10" y="8" width="52" height="40" fill="#3572A5"/><rect x="10" y="12" width="52" height="5" fill="#e34c26"/><rect x="10" y="39" width="52" height="5" fill="#e34c26"/><rect x="10" y="8" width="52" height="4" fill="#f1e05a"/><rect x="10" y="44" width="52" height="4" fill="#f1e05a"/></g></svg>
+      <div><h3>Faixas = linguagens</h3><p>A linguagem principal fica no equador e as outras em faixas para os polos. A área de cada faixa é proporcional aos bytes daquela linguagem (pelo teorema de Arquimedes, fatias de mesma altura numa esfera têm a mesma área). Repositórios de uma linguagem só viram planetas rochosos.</p></div>
+      <svg viewBox="0 0 72 56"><circle cx="20" cy="30" r="6" fill="#8a91a1"/><circle cx="50" cy="28" r="14" fill="#8a91a1"/></svg>
+      <div><h3>Volume = código</h3><p>O volume de cada planeta é proporcional aos bytes de código do repositório. O raio cresce com a raiz cúbica do tamanho.</p></div>
+      <svg viewBox="0 0 72 56"><ellipse cx="36" cy="28" rx="30" ry="8" fill="none" stroke="#e8dcc0" stroke-width="2.4" stroke-opacity=".8"/><ellipse cx="36" cy="28" rx="23" ry="6" fill="none" stroke="#e8dcc0" stroke-width="2.4" stroke-opacity=".8"/><circle cx="36" cy="28" r="12" fill="#3572A5"/></svg>
+      <div><h3>Anéis = releases</h3><p>Um anel para cada release publicada. Na linha do tempo, o anel aparece no dia da publicação.</p></div>
+      <svg viewBox="0 0 72 56"><circle cx="36" cy="28" r="10" fill="#4c6a92"/><circle cx="14" cy="20" r="2.4" fill="#b8acd4"/><circle cx="58" cy="34" r="2.4" fill="#b8acd4"/><circle cx="44" cy="8" r="2" fill="#b8acd4"/><circle cx="24" cy="48" r="2" fill="#b8acd4"/></svg>
+      <div><h3>Luas = pull requests</h3><p>Uma lua para cada pull request. Lilás quer dizer mesclado, dourado ainda aberto e cinza fechado sem mesclar.</p></div>
+      <svg viewBox="0 0 72 56"><defs><linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#9fd3ff" stop-opacity="0"/><stop offset="1" stop-color="#9fd3ff" stop-opacity=".8"/></linearGradient></defs><path d="M4 40 52 26 52 32z" fill="url(#gc)"/><circle cx="54" cy="29" r="4.5" fill="#d8ecff"/></svg>
+      <div><h3>O cometa é o fork</h3><p>Código de outra pessoa, de passagem pelo sistema. A cauda aponta para longe do sol e ele não entra nas contas de código e linguagens.</p></div>
+      <svg viewBox="0 0 72 56"><circle cx="36" cy="28" r="22" fill="#f6b84b" fill-opacity=".18"/><circle cx="36" cy="28" r="11" fill="#3572A5"/></svg>
+      <div><h3>Brilho = atividade recente</h3><p>Repositórios com push nos últimos 21 dias ganham um halo, mais forte quanto mais recente.</p></div>
+    </div>
+    <h2 style="font-size:24px;margin-bottom:12px">Atalhos</h2>
+    <div class="atalhos">
+      <kbd>← →</kbd><span>planeta anterior e próximo</span>
+      <kbd>Esc</kbd><span>fecha o que estiver aberto e volta à visão geral</span>
+      <kbd>/</kbd><span>busca</span>
+      <kbd>L</kbd><span>lista de repositórios</span>
+      <kbd>Espaço</kbd><span>reproduz ou pausa a linha do tempo</span>
+      <kbd>+ −</kbd><span>aproxima e afasta</span>
+      <kbd>R</kbd><span>visão geral</span>
+    </div>
+    <p class="nota" id="ajuda-dados"></p>
+  </div>
+</div>
+<div id="dica" role="status">Arraste para girar, role para aproximar e clique num planeta.</div>
+
+<script type="application/json" id="dados">{"gerado":"2026-12-05T17:22:24Z","perfil":{"login":"heluiz","nome":null,"bio":null,"criado":"2026-05-06T19:22:56Z","url":"https://github.com/heluiz","repos_publicos":12,"seguidores":0,"seguindo":0,"avatar":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkCAIAAADxLsZiAAAMcklEQVR4nOzWoQ2AQBBEUULOUAHlURvl4dZhUSNwrEFc3ldTwcuMqlokafbWDNjBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7D5hNzLU7rzuTOm/jn3L9Ow8O8/Os/PsPLv3s4Md7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sINdB7uHnToYAAAAQCDmb90jjJvEYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52ceyO3dixQxQAoSCKoggWV+DyXJvLs02zmp5mxQGR89L0D4fPhR3sYAc72N3Cbqiq3L1btz2nmdm1ZZ5yNm7M4ZG++0hm53waHn8aNDvNTrPT7DQ7zU6z0+w0u780O9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCD3XvYHezWoQ0AAAjEwLD/sj8CCoFEkpzrBJfCDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnZH7CrJtLNzds7O2Tk7Z+fsnJ2z+3x2sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIPdxq7ZrYMBAAAABGL+1j3CuFmM7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7MiO7OKyu+zIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzIjuzILi67y27s1zENACAMRcGFBQXIQxvyUMDKVByQNM39qQKaSx7sYAc72MEOdrCDHexgBzvYwQ52sEuCXYvj+9Y+cVrezdHjrDBf5+ve18lYGStjZayMlbEyVsbK2CoZCzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7Epid9mtgxIAABAIgti/7EXwZQcP5rcJhnV2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tm7N2c3Sa6dnbNzds7O2Tk7Z+fsnF3z2cEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHu07snJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds6u8ex2AMDDHY5iM6WNAAAAAElFTkSuQmCC"},"repos":[{"nome":"trab02_2026_2_12621cbs200","desc":"","tamanho_kb":28198,"fork":false,"pai":null,"criado":"2026-10-02T15:04:50Z","push":"2026-12-03T13:38:53Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":11,"topicos":[],"licenca":null,"branch":"main","linguagens":[["Python",896303],["HTML",88712],["JavaScript",24783],["CSS",14878],["Shell",10374],["PowerShell",9762],["Dockerfile",3105],["Batchfile",480],["Mako",448]],"readme_titulo":"SENTINEL — Inventário de Equipamentos e Vulnerabilidades","readme_resumo":"2ª atividade avaliativa (Sprints 3, 4 e 5) do Bacharelado em Cibersegurança — FEELT/UFU, 2026/2. Continuação do Trabalho 1: os requisitos dele continuam valendo, e o programa foi reescrito em orientação a objetos.","commits":69,"prs_total":22,"prs":[{"n":33,"titulo":"fix: testar.sh sem criar rede (faixas de endereços esgotadas no servidor) (main)","estado":"merged","criado":"2026-12-03T13:32:39Z","fechado":"2026-12-03T13:38:53Z"},{"n":32,"titulo":"fix: testar.sh sem criar rede (faixas de endereços esgotadas no servidor)","estado":"merged","criado":"2026-12-03T13:32:37Z","fechado":"2026-12-03T13:38:37Z"},{"n":31,"titulo":"docs: roteiro da apresentação com os comandos no servidor e testar.sh (main)","estado":"merged","criado":"2026-12-03T02:09:12Z","fechado":"2026-12-03T11:53:15Z"},{"n":30,"titulo":"docs: roteiro da apresentação com os comandos no servidor e testar.sh","estado":"merged","criado":"2026-12-03T02:03:13Z","fechado":"2026-12-03T11:52:36Z"},{"n":29,"titulo":"Web com as funções que existiam só no terminal","estado":"merged","criado":"2026-11-18T02:06:53Z","fechado":"2026-11-18T02:12:49Z"},{"n":17,"titulo":"Sprint 5: API v1, SQLAlchemy, segurança, CI/CD, TLS, hardening e documentação","estado":"merged","criado":"2026-11-18T01:02:17Z","fechado":"2026-11-18T01:12:29Z"},{"n":16,"titulo":"Nome do container e do projeto web com nome e matricula (heluiz-12621…","estado":"merged","criado":"2026-11-17T22:24:09Z","fechado":"2026-11-17T22:25:47Z"},{"n":15,"titulo":"Revisao da interface: botoes e filtros funcionais, README com comando…","estado":"merged","criado":"2026-11-15T01:19:41Z","fechado":"2026-11-15T01:21:31Z"},{"n":14,"titulo":"Work/sentinel web","estado":"merged","criado":"2026-11-13T17:33:56Z","fechado":"2026-11-13T17:34:54Z"},{"n":13,"titulo":"README: servidor do docente implantado, acesso e provas das 24 horas","estado":"merged","criado":"2026-10-30T18:48:23Z","fechado":"2026-10-30T18:53:45Z"},{"n":12,"titulo":"docs: comando único para clonar, construir, semear e abrir","estado":"merged","criado":"2026-10-27T21:09:17Z","fechado":"2026-10-27T21:13:39Z"},{"n":11,"titulo":"README: roteiro completo para o servidor do docente","estado":"merged","criado":"2026-10-23T20:42:25Z","fechado":"2026-10-23T20:42:46Z"},{"n":10,"titulo":"Plano de correcao pelo modelo de risco e CVEs explicadas em portugues","estado":"merged","criado":"2026-10-23T10:40:19Z","fechado":"2026-10-23T10:41:03Z"},{"n":9,"titulo":"Barras do relatório de risco com meio bloco","estado":"merged","criado":"2026-10-17T04:35:43Z","fechado":"2026-10-17T04:36:29Z"},{"n":8,"titulo":"Encapsulamento com propriedades, __str__ e o inventário como coleção","estado":"merged","criado":"2026-10-17T03:43:49Z","fechado":"2026-10-17T03:47:01Z"},{"n":7,"titulo":"README revisado contra o enunciado: início rápido, menu, telas do modelo e roteiro de 5 minutos","estado":"merged","criado":"2026-10-16T21:49:20Z","fechado":"2026-10-17T02:48:20Z"},{"n":6,"titulo":"Base de exemplo completa: fichas técnicas, CVEs, CWEs e vetores","estado":"merged","criado":"2026-10-16T21:49:09Z","fechado":"2026-10-17T02:47:24Z"},{"n":5,"titulo":"Árvore de dependências na opção 12, nos dois sentidos","estado":"merged","criado":"2026-10-16T21:48:59Z","fechado":"2026-10-16T22:00:18Z"},{"n":4,"titulo":"Base de CVEs exploradas (catálogo KEV), com busca, sugestões e atualização","estado":"merged","criado":"2026-10-16T10:29:06Z","fechado":"2026-10-16T21:53:55Z"},{"n":3,"titulo":"CVE, CWE, ficha técnica e limites do número de condição","estado":"merged","criado":"2026-10-14T16:33:54Z","fechado":"2026-10-14T16:38:16Z"},{"n":2,"titulo":"README: instalação e execução sem Docker, no Docker local e no servidor do docente","estado":"merged","criado":"2026-10-12T01:03:25Z","fechado":"2026-10-12T01:06:37Z"},{"n":1,"titulo":"Posto e Rouché-Capelli no modelo de risco; perguntas do CVSS num módulo próprio","estado":"merged","criado":"2026-10-11T20:51:49Z","fechado":"2026-10-11T20:54:22Z"}],"releases":[{"tag":"v1.1.0","nome":"v1.1.0 — funções do terminal na web","data":"2026-11-18T02:25:19Z"},{"tag":"v1.0.0","nome":"v1.0.0 — Trabalho 02 entregue","data":"2026-11-18T01:24:38Z"}],"issues_total":null},{"nome":"painel-pico-fido","desc":"","tamanho_kb":51,"fork":false,"pai":null,"criado":"2026-11-22T20:13:00Z","push":"2026-11-24T00:44:03Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":null,"branch":"main","linguagens":[["C#",65615],["PowerShell",752]],"readme_titulo":"Painel Pico FIDO","readme_resumo":"Painel Windows com tema verde de alto contraste para Raspberry Pi Pico 2 com Pico FIDO 8.0.","commits":8,"prs_total":1,"prs":[{"n":1,"titulo":"Abre o Painel Pico FIDO em diagnóstico somente leitura","estado":"merged","criado":"2026-11-24T00:34:52Z","fechado":"2026-11-24T00:44:03Z"}],"releases":[],"issues_total":null},{"nome":"rp2350-demo-ciberseguranca","desc":"Adaptação do pico-ducky para a RP2350 que prepara a demonstração do Trabalho 2 de Cibersegurança (UFU).","tamanho_kb":44,"fork":false,"pai":null,"criado":"2026-11-05T19:17:23Z","push":"2026-11-22T19:50:13Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"GPL-2.0","branch":"main","linguagens":[["Python",49399],["PowerShell",22656],["Shell",5755],["Batchfile",1967]],"readme_titulo":"RP2350 — demonstração de Cibersegurança","readme_resumo":"Projeto para a placa TENSTAR RP2350-USB, usada na apresentação do curso de Cibersegurança da UFU. O iniciador manual abre o menu de terminal do trabalho atual (SENTINEL) no computador.","commits":4,"prs_total":0,"prs":[],"releases":[],"issues_total":null},{"nome":"llm-hx","desc":"Atalhos, scripts e workflows da IA local no Predator: llama.cpp, ComfyUI e Voicebox.","tamanho_kb":192,"fork":false,"pai":null,"criado":"2026-11-06T00:27:46Z","push":"2026-11-08T06:40:11Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":null,"branch":"main","linguagens":[["PowerShell",94827],["Shell",55420],["Jinja",15686],["Batchfile",9431],["Python",7346]],"readme_titulo":"LLM_HX — IA local no Predator","readme_resumo":"Configuração da IA que roda no notebook Predator (RTX 4070 Laptop, 8 GB): modelos de texto pelo llama.cpp, geração de imagem pelo ComfyUI (Z-Image Turbo), voz pelo Voicebox e um agente de programação local (OpenCode ou Claude Code falando só com o llama.cpp). Todos usam a mesma…","commits":7,"prs_total":6,"prs":[{"n":6,"titulo":"Agente local: regras globais dos agentes e modelos novos no COMO-USAR","estado":"merged","criado":"2026-11-08T06:39:50Z","fechado":"2026-11-08T06:40:11Z"},{"n":5,"titulo":"Agente local: skills de seguranca e modelos de codigo (Qwen3-Coder, GPT-OSS)","estado":"merged","criado":"2026-11-08T06:32:16Z","fechado":"2026-11-08T06:32:30Z"},{"n":4,"titulo":"Agente local: MCP do REA desligado no modo conversa","estado":"merged","criado":"2026-11-08T03:42:07Z","fechado":"2026-11-08T03:42:26Z"},{"n":3,"titulo":"Agente local: molde de conversa corrigido e Qwen3.6 oficial","estado":"merged","criado":"2026-11-08T02:25:51Z","fechado":"2026-11-08T02:52:11Z"},{"n":2,"titulo":"Agente local: plugins e MCPs (REA, Ponytail, Pyright)","estado":"merged","criado":"2026-11-07T03:03:02Z","fechado":"2026-11-07T03:03:24Z"},{"n":1,"titulo":"Agente local: modo chat, modo sozinho e Qwen3-Coder","estado":"merged","criado":"2026-11-07T02:29:11Z","fechado":"2026-11-07T02:29:27Z"}],"releases":[],"issues_total":null},{"nome":"elo-instagram","desc":"Extensão para Chrome e Edge, em português, que acompanha seguidores do Instagram. Baseada no IgDiff; seus dados ficam no navegador.","tamanho_kb":214,"fork":false,"pai":null,"criado":"2026-11-05T19:16:44Z","push":"2026-11-06T01:14:52Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"MIT","branch":"main","linguagens":[["TypeScript",424067],["CSS",13365],["JavaScript",8975],["HTML",621]],"readme_titulo":"elo — Gerenciador de Instagram","readme_resumo":"Versão 0.1.1 · experimental · licença MIT. A extensão pronta para instalar fica em Releases; este repositório contém o código-fonte.","commits":2,"prs_total":0,"prs":[],"releases":[{"tag":"v0.1.1","nome":"elo Instagram 0.1.1","data":"2026-11-06T01:16:50Z"}],"issues_total":null},{"nome":"elo-tiktok","desc":"Extensão para Chrome e Edge que lê quem você segue no TikTok e ajuda a revisar e deixar de seguir. Seus dados ficam no navegador.","tamanho_kb":150,"fork":false,"pai":null,"criado":"2026-11-05T19:16:34Z","push":"2026-11-06T01:12:39Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"MIT","branch":"main","linguagens":[["TypeScript",197200],["JavaScript",30271],["CSS",11590],["HTML",276]],"readme_titulo":"elo TikTok 0.2.2","readme_resumo":"Versão 0.2.2 · experimental · licença MIT. A extensão pronta para instalar fica em Releases; este repositório contém o código-fonte.","commits":5,"prs_total":0,"prs":[],"releases":[{"tag":"v0.2.2","nome":"elo TikTok 0.2.2","data":"2026-11-06T01:13:27Z"}],"issues_total":null},{"nome":"ninjatrader-login-automatico","desc":"Abre o NinjaTrader 8 e preenche o login com a senha protegida pelo Windows (DPAPI). Experimental.","tamanho_kb":13,"fork":false,"pai":null,"criado":"2026-11-06T00:26:58Z","push":"2026-11-06T00:30:01Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"MIT","branch":"main","linguagens":[["PowerShell",13437],["C#",10640],["Batchfile",814]],"readme_titulo":"NinjaTrader — login automático","readme_resumo":"Abre o NinjaTrader 8 e preenche a tela inicial de login com o usuário e a senha guardados no próprio Windows. Versão 0.1.0, experimental, para Windows 10/11 com Windows PowerShell 5.1.","commits":1,"prs_total":0,"prs":[],"releases":[],"issues_total":null},{"nome":"ninjatrader-indicadores-hxtv","desc":"Conversões para NinjaTrader 8 de indicadores de código aberto do TradingView: LuxAlgo ORB, Donchian e Lorentzian Classification.","tamanho_kb":29,"fork":false,"pai":null,"criado":"2026-11-06T00:26:09Z","push":"2026-11-06T00:29:58Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":null,"branch":"main","linguagens":[["C#",58201]],"readme_titulo":"Indicadores HXTV para NinjaTrader 8","readme_resumo":"Conversões para NinjaScript (C#) de indicadores publicados com código aberto no TradingView, com crédito aos autores originais.","commits":1,"prs_total":0,"prs":[],"releases":[],"issues_total":null},{"nome":"campo-aberto-osint","desc":"Painel estático com 20 fontes públicas de OSINT, com busca e filtros por categoria.","tamanho_kb":10,"fork":false,"pai":null,"criado":"2026-11-05T19:17:04Z","push":"2026-11-05T23:30:25Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"MIT","branch":"main","linguagens":[["HTML",14584]],"readme_titulo":"Campo Aberto — diretório OSINT","readme_resumo":"Painel estático em português com 20 fontes públicas de OSINT (inteligência de fontes abertas), com busca e filtros por categoria.","commits":2,"prs_total":0,"prs":[],"releases":[],"issues_total":null},{"nome":"projeto-nt-cardputer","desc":"","tamanho_kb":66,"fork":false,"pai":null,"criado":"2026-08-14T18:34:20Z","push":"2026-11-05T18:09:00Z","homepage":"","estrelas":1,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"MIT","branch":"main","linguagens":[["C#",80485],["C",65395],["C++",28244]],"readme_titulo":"CardputerTrader","readme_resumo":"Painel de cotações e posições do NinjaTrader 8 num M5Cardputer ADV, na palma da mão.","commits":2,"prs_total":0,"prs":[],"releases":[],"issues_total":null},{"nome":"rea","desc":"Reverse engineer anything with agents, from app behavior down to native binaries.","tamanho_kb":53370,"fork":true,"pai":"morluto/rea","criado":"2026-10-13T01:34:29Z","push":"2026-10-13T01:29:19Z","homepage":"https://rea.tools","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":"MIT","branch":"main","linguagens":[["TypeScript",17193848],["JavaScript",2004802],["HTML",538760],["Python",354509],["Java",295415],["C++",69042],["CSS",55246],["Swift",52051],["C",26438],["Shell",12431],["Go Template",6827],["Assembly",5311],["Objective-C",3047],["Linker Script",692],["Solidity",470],["Makefile",250]],"readme_titulo":null,"readme_resumo":"English · 简体中文 · 繁體中文 · 日本語 · 한국어 · Türkçe · Русский · Tiếng Việt · ไทย · Deutsch · Español · Français · Українська · Polski · Português (Brasil) · العربية · فارسی · Bahasa Indonesia · Italiano","commits":null,"prs_total":null,"prs":[],"releases":[],"issues_total":null},{"nome":"Ciberseguranca_T1","desc":"","tamanho_kb":195,"fork":false,"pai":null,"criado":"2026-09-21T19:25:23Z","push":"2026-09-26T00:44:32Z","homepage":"","estrelas":0,"forks":0,"issues_abertas":0,"topicos":[],"licenca":null,"branch":"main","linguagens":[["Python",74122]],"readme_titulo":"Inventário de Ativos e Vulnerabilidades","readme_resumo":"Programa de linha de comando em Python para cadastro, consulta, atualização e remoção (CRUD) de ativos de TI e das vulnerabilidades associadas a eles.","commits":50,"prs_total":0,"prs":[],"releases":[],"issues_total":null}],"eventos":[{"t":"2026-12-03T13:38:38Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"develop","sha":"3aa44fe"},{"t":"2026-12-03T11:53:17Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"main","sha":"6efd001"},{"t":"2026-12-03T11:52:37Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"develop","sha":"b23052c"},{"t":"2026-12-03T13:38:54Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"main","sha":"34d08ba"},{"t":"2026-12-03T02:02:56Z","tipo":"create","repo":"trab02_2026_2_12621cbs200","ref_tipo":"branch","ref":"docs/apresentacao"},{"t":"2026-12-03T13:32:27Z","tipo":"create","repo":"trab02_2026_2_12621cbs200","ref_tipo":"branch","ref":"fix/testar-sem-rede"},{"t":"2026-12-03T13:38:53Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":33,"titulo":"fix: testar.sh sem criar rede (faixas de endereços esgotadas no servidor) (main)","de":"fix/testar-sem-rede","para":"main"},{"t":"2026-12-03T13:38:37Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":32,"titulo":"fix: testar.sh sem criar rede (faixas de endereços esgotadas no servidor)","de":"fix/testar-sem-rede","para":"develop"},{"t":"2026-12-03T13:32:39Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":33,"titulo":"fix: testar.sh sem criar rede (faixas de endereços esgotadas no servidor) (main)","de":"fix/testar-sem-rede","para":"main"},{"t":"2026-12-03T13:32:37Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":32,"titulo":"fix: testar.sh sem criar rede (faixas de endereços esgotadas no servidor)","de":"fix/testar-sem-rede","para":"develop"},{"t":"2026-12-03T11:53:15Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":31,"titulo":"docs: roteiro da apresentação com os comandos no servidor e testar.sh (main)","de":"docs/apresentacao","para":"main"},{"t":"2026-12-03T11:52:36Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":30,"titulo":"docs: roteiro da apresentação com os comandos no servidor e testar.sh","de":"docs/apresentacao","para":"develop"},{"t":"2026-12-03T02:09:12Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":31,"titulo":"docs: roteiro da apresentação com os comandos no servidor e testar.sh (main)","de":"docs/apresentacao","para":"main"},{"t":"2026-12-03T02:03:13Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":30,"titulo":"docs: roteiro da apresentação com os comandos no servidor e testar.sh","de":"docs/apresentacao","para":"develop"},{"t":"2026-11-24T00:34:27Z","tipo":"create","repo":"painel-pico-fido","ref_tipo":"branch","ref":"codex/diagnostico-somente-leitura"},{"t":"2026-11-24T00:41:33Z","tipo":"push","repo":"painel-pico-fido","ref":"codex/diagnostico-somente-leitura","sha":"ceaa41d"},{"t":"2026-11-22T20:22:05Z","tipo":"push","repo":"painel-pico-fido","ref":"main","sha":"2e32491"},{"t":"2026-11-24T00:44:03Z","tipo":"pr","repo":"painel-pico-fido","acao":"merged","n":1,"titulo":"Abre o Painel Pico FIDO em diagnóstico somente leitura","de":"codex/diagnostico-somente-leitura","para":"main"},{"t":"2026-11-24T00:34:52Z","tipo":"pr","repo":"painel-pico-fido","acao":"opened","n":1,"titulo":"Abre o Painel Pico FIDO em diagnóstico somente leitura","de":"codex/diagnostico-somente-leitura","para":"main"},{"t":"2026-11-22T20:29:28Z","tipo":"push","repo":"painel-pico-fido","ref":"main","sha":"48d3b68"},{"t":"2026-11-22T20:14:37Z","tipo":"create","repo":"painel-pico-fido","ref_tipo":"branch","ref":"main"},{"t":"2026-11-22T19:50:14Z","tipo":"push","repo":"rp2350-demo-ciberseguranca","ref":"main","sha":"4f8db59"},{"t":"2026-11-22T19:49:14Z","tipo":"push","repo":"rp2350-demo-ciberseguranca","ref":"main","sha":"9e5bfad"},{"t":"2026-11-18T01:01:55Z","tipo":"create","repo":"trab02_2026_2_12621cbs200","ref_tipo":"branch","ref":"work/sprint5"},{"t":"2026-11-17T22:25:48Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"main","sha":"8bb390a"},{"t":"2026-11-18T01:05:34Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"work/sprint5","sha":"1e7b187"},{"t":"2026-11-18T02:06:42Z","tipo":"create","repo":"trab02_2026_2_12621cbs200","ref_tipo":"branch","ref":"work/paridade-terminal-web"},{"t":"2026-11-18T01:12:56Z","tipo":"create","repo":"trab02_2026_2_12621cbs200","ref_tipo":"branch","ref":"develop"},{"t":"2026-11-17T22:24:00Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"work/sentinel-web","sha":"cfb3ce7"},{"t":"2026-11-18T02:12:59Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"develop","sha":"5bc82b1"},{"t":"2026-11-18T01:12:31Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"main","sha":"c442618"},{"t":"2026-11-18T02:25:19Z","tipo":"release","repo":"trab02_2026_2_12621cbs200","acao":"published","tag":"v1.1.0","titulo":"v1.1.0 — funções do terminal na web"},{"t":"2026-11-18T02:12:49Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":29,"titulo":"Web com as funções que existiam só no terminal","de":"work/paridade-terminal-web","para":"main"},{"t":"2026-11-18T02:06:53Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":29,"titulo":"Web com as funções que existiam só no terminal","de":"work/paridade-terminal-web","para":"main"},{"t":"2026-11-18T01:24:38Z","tipo":"release","repo":"trab02_2026_2_12621cbs200","acao":"published","tag":"v1.0.0","titulo":"v1.0.0 — Trabalho 02 entregue"},{"t":"2026-11-18T01:12:29Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":17,"titulo":"Sprint 5: API v1, SQLAlchemy, segurança, CI/CD, TLS, hardening e documentação","de":"work/sprint5","para":"main"},{"t":"2026-11-18T01:06:23Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":28,"titulo":"D11: links OpenAPI entre operações"},{"t":"2026-11-18T01:06:23Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":28,"titulo":"D11: links OpenAPI entre operações"},{"t":"2026-11-18T01:06:23Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":28,"titulo":"D11: links OpenAPI entre operações"},{"t":"2026-11-18T01:06:22Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":27,"titulo":"D10: unificar as APIs na v1"},{"t":"2026-11-18T01:06:22Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":27,"titulo":"D10: unificar as APIs na v1"},{"t":"2026-11-18T01:06:22Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":26,"titulo":"D9: implantação automática no servidor"},{"t":"2026-11-18T01:06:21Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":26,"titulo":"D9: implantação automática no servidor"},{"t":"2026-11-18T01:06:20Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":25,"titulo":"D8: alerta de eventos de segurança"},{"t":"2026-11-18T01:06:20Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":25,"titulo":"D8: alerta de eventos de segurança"},{"t":"2026-11-18T01:06:20Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":23,"titulo":"D6: revogação de JWT"},{"t":"2026-11-18T01:06:20Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":24,"titulo":"D7: limite de taxa na API"},{"t":"2026-11-18T01:06:20Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":23,"titulo":"D6: revogação de JWT"},{"t":"2026-11-18T01:06:19Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":24,"titulo":"D7: limite de taxa na API"},{"t":"2026-11-18T01:06:19Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":23,"titulo":"D6: revogação de JWT"},{"t":"2026-11-18T01:06:19Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":24,"titulo":"D7: limite de taxa na API"},{"t":"2026-11-18T01:06:18Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":21,"titulo":"D4: HTTPS no servidor da disciplina"},{"t":"2026-11-18T01:06:18Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":22,"titulo":"D5: ligar o segundo fator no servidor"},{"t":"2026-11-18T01:06:18Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":21,"titulo":"D4: HTTPS no servidor da disciplina"},{"t":"2026-11-18T01:06:18Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":22,"titulo":"D5: ligar o segundo fator no servidor"},{"t":"2026-11-18T01:06:17Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":20,"titulo":"D3: anotar os tipos das telas do terminal"},{"t":"2026-11-18T01:06:17Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":20,"titulo":"D3: anotar os tipos das telas do terminal"},{"t":"2026-11-18T01:06:16Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":19,"titulo":"D2: encurtar métodos longos"},{"t":"2026-11-18T01:06:16Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":19,"titulo":"D2: encurtar métodos longos"},{"t":"2026-11-18T01:06:15Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"labeled","n":18,"titulo":"D1: dividir a classe Aplicacao (main.py)"},{"t":"2026-11-18T01:06:15Z","tipo":"issue","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":18,"titulo":"D1: dividir a classe Aplicacao (main.py)"},{"t":"2026-11-18T01:02:17Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":17,"titulo":"Sprint 5: API v1, SQLAlchemy, segurança, CI/CD, TLS, hardening e documentação","de":"work/sprint5","para":"main"},{"t":"2026-11-17T22:25:47Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":16,"titulo":"Nome do container e do projeto web com nome e matricula (heluiz-12621…","de":"work/sentinel-web","para":"main"},{"t":"2026-11-17T22:24:09Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":16,"titulo":"Nome do container e do projeto web com nome e matricula (heluiz-12621…","de":"work/sentinel-web","para":"main"},{"t":"2026-11-13T17:32:27Z","tipo":"create","repo":"trab02_2026_2_12621cbs200","ref_tipo":"branch","ref":"work/sentinel-web"},{"t":"2026-11-15T01:21:33Z","tipo":"push","repo":"trab02_2026_2_12621cbs200","ref":"main","sha":"b4514c3"},{"t":"2026-11-15T01:21:31Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":15,"titulo":"Revisao da interface: botoes e filtros funcionais, README com comando…","de":"work/sentinel-web","para":"main"},{"t":"2026-11-15T01:19:41Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":15,"titulo":"Revisao da interface: botoes e filtros funcionais, README com comando…","de":"work/sentinel-web","para":"main"},{"t":"2026-11-13T17:34:54Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"merged","n":14,"titulo":"Work/sentinel web","de":"work/sentinel-web","para":"main"},{"t":"2026-11-13T17:33:56Z","tipo":"pr","repo":"trab02_2026_2_12621cbs200","acao":"opened","n":14,"titulo":"Work/sentinel web","de":"work/sentinel-web","para":"main"},{"t":"2026-11-08T06:40:12Z","tipo":"push","repo":"llm-hx","ref":"main","sha":"cb60d69"},{"t":"2026-11-08T06:32:31Z","tipo":"push","repo":"llm-hx","ref":"main","sha":"2173e8c"},{"t":"2026-11-08T02:52:13Z","tipo":"push","repo":"llm-hx","ref":"main","sha":"dc50cf7"},{"t":"2026-11-08T06:32:01Z","tipo":"create","repo":"llm-hx","ref_tipo":"branch","ref":"seguranca-modelos-menu"},{"t":"2026-11-08T02:25:39Z","tipo":"create","repo":"llm-hx","ref_tipo":"branch","ref":"molde-corrigido-qwen-oficial"},{"t":"2026-11-08T03:41:58Z","tipo":"create","repo":"llm-hx","ref_tipo":"branch","ref":"rea-mcp-desligado"},{"t":"2026-11-08T06:39:49Z","tipo":"create","repo":"llm-hx","ref_tipo":"branch","ref":"como-usar-modelos-e-regras-globais"},{"t":"2026-11-08T06:40:11Z","tipo":"pr","repo":"llm-hx","acao":"merged","n":6,"titulo":"Agente local: regras globais dos agentes e modelos novos no COMO-USAR","de":"como-usar-modelos-e-regras-globais","para":"main"},{"t":"2026-11-08T06:39:50Z","tipo":"pr","repo":"llm-hx","acao":"opened","n":6,"titulo":"Agente local: regras globais dos agentes e modelos novos no COMO-USAR","de":"como-usar-modelos-e-regras-globais","para":"main"},{"t":"2026-11-08T06:32:30Z","tipo":"pr","repo":"llm-hx","acao":"merged","n":5,"titulo":"Agente local: skills de seguranca e modelos de codigo (Qwen3-Coder, GPT-OSS)","de":"seguranca-modelos-menu","para":"main"},{"t":"2026-11-08T06:32:16Z","tipo":"pr","repo":"llm-hx","acao":"opened","n":5,"titulo":"Agente local: skills de seguranca e modelos de codigo (Qwen3-Coder, GPT-OSS)","de":"seguranca-modelos-menu","para":"main"},{"t":"2026-11-08T03:42:27Z","tipo":"push","repo":"llm-hx","ref":"main","sha":"4e312c3"},{"t":"2026-11-08T03:42:26Z","tipo":"pr","repo":"llm-hx","acao":"merged","n":4,"titulo":"Agente local: MCP do REA desligado no modo conversa","de":"rea-mcp-desligado","para":"main"},{"t":"2026-11-08T03:42:07Z","tipo":"pr","repo":"llm-hx","acao":"opened","n":4,"titulo":"Agente local: MCP do REA desligado no modo conversa","de":"rea-mcp-desligado","para":"main"},{"t":"2026-11-08T02:52:11Z","tipo":"pr","repo":"llm-hx","acao":"merged","n":3,"titulo":"Agente local: molde de conversa corrigido e Qwen3.6 oficial","de":"molde-corrigido-qwen-oficial","para":"main"},{"t":"2026-11-08T02:25:51Z","tipo":"pr","repo":"llm-hx","acao":"opened","n":3,"titulo":"Agente local: molde de conversa corrigido e Qwen3.6 oficial","de":"molde-corrigido-qwen-oficial","para":"main"},{"t":"2026-11-06T00:27:46Z","tipo":"public","repo":"llm-hx"},{"t":"2026-11-06T00:30:02Z","tipo":"create","repo":"ninjatrader-login-automatico","ref_tipo":"branch","ref":"main"},{"t":"2026-11-06T00:29:59Z","tipo":"create","repo":"ninjatrader-indicadores-hxtv","ref_tipo":"branch","ref":"main"},{"t":"2026-11-06T01:14:53Z","tipo":"release","repo":"elo-instagram","acao":"published","tag":"v0.1.1","titulo":"elo Instagram 0.1.1"},{"t":"2026-11-06T01:12:39Z","tipo":"release","repo":"elo-tiktok","acao":"published","tag":"v0.2.2","titulo":"elo TikTok 0.2.2"},{"t":"2026-11-05T19:17:23Z","tipo":"public","repo":"rp2350-demo-ciberseguranca"},{"t":"2026-11-05T19:17:04Z","tipo":"public","repo":"campo-aberto-osint"},{"t":"2026-11-05T19:16:44Z","tipo":"public","repo":"elo-instagram"},{"t":"2026-11-05T19:16:34Z","tipo":"public","repo":"elo-tiktok"},{"t":"2026-11-05T18:09:01Z","tipo":"push","repo":"projeto-nt-cardputer","ref":"main","sha":"ee3cf35"}]}</script>
+<script>
+(() => {
+'use strict';
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const DIA = 86400000;
+const nf = new Intl.NumberFormat('pt-BR');
+const nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const dfLonga = new Intl.DateTimeFormat('pt-BR', {day: 'numeric', month: 'long', year: 'numeric'});
+const dfCurta = new Intl.DateTimeFormat('pt-BR', {day: 'numeric', month: 'short'});
+const dfCurtaAno = new Intl.DateTimeFormat('pt-BR', {day: 'numeric', month: 'short', year: 'numeric'});
+const dfHora = new Intl.DateTimeFormat('pt-BR', {hour: '2-digit', minute: '2-digit'});
+const dfMes = new Intl.DateTimeFormat('pt-BR', {month: 'short'});
+const rtf = new Intl.RelativeTimeFormat('pt-BR', {numeric: 'auto'});
+const relativo = ms => {
+  const s = (Date.now() - ms) / 1000;
+  if (s < 3600) return rtf.format(-Math.max(1, Math.round(s / 60)), 'minute');
+  if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+  const d = Math.round(s / 86400);
+  if (d < 31) return rtf.format(-d, 'day');
+  if (d < 365) return rtf.format(-Math.round(d / 30.44), 'month');
+  return rtf.format(-Math.round(d / 365), 'year');
+};
+const fmtBytes = b => b >= 1048576 ? nf1.format(b / 1048576) + ' MB' : b >= 1024 ? nf.format(Math.round(b / 1024)) + ' KB' : nf.format(b) + ' B';
+const fmtKB = kb => kb >= 1024 ? nf1.format(kb / 1024) + ' MB' : nf.format(kb) + ' KB';
+const mesCurto = ms => dfMes.format(ms).replace('.', '');
+const chaveDia = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const inicioDia = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const msDeChave = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const plural = (n, um, varios) => nf.format(n) + ' ' + (n === 1 ? um : varios);
+const semente = str => { let h = 2166136261; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const aleatorio = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const normal = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const slug = s => normal(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ICO_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+/* ---------- cores ---------- */
+const CORES = {'Python':'#3572A5','TypeScript':'#3178c6','JavaScript':'#f1e05a','C#':'#178600','PowerShell':'#012456','HTML':'#e34c26','CSS':'#663399','Shell':'#89e051','C':'#555555','C++':'#f34b7d','Jinja':'#a52a22','Batchfile':'#C1F12E','Dockerfile':'#384d54','Mako':'#7e858d','Java':'#b07219','Swift':'#F05138','Go':'#00ADD8','Go Template':'#00ADD8','Assembly':'#6E4C13','Objective-C':'#438eff','Solidity':'#AA6746','Makefile':'#427819','Rust':'#dea584','Kotlin':'#A97BFF','Lua':'#000080','Ruby':'#701516','PHP':'#4F5D95','Vue':'#41b883','SCSS':'#c6538c','Dart':'#00B4AB','Jupyter Notebook':'#DA5B0B'};
+const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const rgbHex = c => '#' + c.map(v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('');
+const misturar = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const luminancia = c => { const f = v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+const NEUTRO = hexRgb('#a9b8cf');
+const cacheCor = new Map();
+const corLing = nome => {
+  if (!cacheCor.has(nome)) { const b = hexRgb(CORES[nome] || '#8b949e'); cacheCor.set(nome, luminancia(b) < 0.075 ? misturar(b, NEUTRO, 0.45) : b); }
+  return cacheCor.get(nome);
+};
+const hexLing = nome => rgbHex(corLing(nome));
+
+/* ---------- eventos em texto ---------- */
+const corEvento = e => {
+  if (e.tipo === 'pr') return e.acao === 'opened' ? '#57c26a' : e.acao === 'merged' ? '#b49af5' : '#8b949e';
+  if (e.tipo === 'issue') return e.acao === 'opened' ? '#57c26a' : e.acao === 'closed' ? '#b49af5' : '#9aa3b2';
+  return ({push: '#e7b14a', create: '#6cb6ff', delete: '#8b949e', release: '#f2efe6', public: '#5ad1c1', star: '#e7b14a', fork: '#6cb6ff'})[e.tipo] || '#8b949e';
+};
+const rotEvento = e => {
+  if (e.tipo === 'pr') return e.acao === 'merged' ? 'PR mesclado' : e.acao === 'opened' ? 'PR aberto' : 'PR';
+  if (e.tipo === 'issue') return e.acao === 'opened' ? 'issue nova' : e.acao === 'labeled' ? 'etiqueta' : 'issue';
+  return ({push: 'push', create: e.ref_tipo === 'tag' ? 'tag' : e.ref_tipo === 'repository' ? 'criação' : 'branch', delete: 'remoção', release: 'release', public: 'público', star: 'estrela', fork: 'fork', comment: 'comentário', review: 'revisão'})[e.tipo] || e.tipo;
+};
+const textoEvento = e => {
+  const tit = e.titulo ? ' — ' + e.titulo : '';
+  switch (e.tipo) {
+    case 'push': return 'push em ' + (e.ref || 'branch') + (e.sha ? ' (' + e.sha + ')' : '');
+    case 'create': return e.ref_tipo === 'repository' ? 'criou o repositório' : e.ref_tipo === 'tag' ? 'criou a tag ' + e.ref : 'criou o branch ' + e.ref;
+    case 'delete': return (e.ref_tipo === 'tag' ? 'apagou a tag ' : 'apagou o branch ') + e.ref;
+    case 'pr': return ({opened: 'abriu', merged: 'mesclou', closed: 'fechou', reopened: 'reabriu'}[e.acao] || 'atualizou') + ' o PR #' + e.n + tit;
+    case 'issue': return ({opened: 'abriu', closed: 'fechou', labeled: 'etiquetou', reopened: 'reabriu', assigned: 'atribuiu'}[e.acao] || 'atualizou') + ' a issue #' + e.n + tit;
+    case 'release': return 'publicou a release ' + (e.tag || '') + (e.titulo && e.titulo !== e.tag ? ' — ' + e.titulo : '');
+    case 'public': return 'tornou o repositório público';
+    default: return e.tipo;
+  }
+};
+
+/* ---------- dados derivados ---------- */
+let EST = null;
+const derivar = D => {
+  const eventos = D.eventos.map(e => ({...e, ms: Date.parse(e.t)})).filter(e => !isNaN(e.ms)).sort((a, b) => b.ms - a.ms);
+  const repos = D.repos.map(r => {
+    const langs = (r.linguagens || []).map(([n, b]) => ({n, b})).sort((a, b) => b.b - a.b);
+    const prs = (r.prs || []).map(p => ({...p, msC: Date.parse(p.criado), msF: p.fechado ? Date.parse(p.fechado) : null})).sort((a, b) => a.n - b.n);
+    const rels = (r.releases || []).map(x => ({...x, ms: Date.parse(x.data)})).sort((a, b) => a.ms - b.ms);
+    return {...r, langs, prs, rels, bytes: langs.reduce((s, l) => s + l.b, 0), principal: langs.length ? langs[0].n : null,
+      msCriado: Date.parse(r.criado), msPush: Date.parse(r.push), evs: eventos.filter(e => e.repo === r.nome),
+      prsTotal: r.prs_total ?? prs.length, descTexto: r.desc || r.readme_resumo || '', descReadme: !r.desc && !!r.readme_resumo};
+  });
+  const proprios = repos.filter(r => !r.fork).sort((a, b) => b.msPush - a.msPush);
+  const forks = repos.filter(r => r.fork);
+  const porLing = new Map();
+  proprios.forEach(r => r.langs.forEach(l => porLing.set(l.n, (porLing.get(l.n) || 0) + l.b)));
+  const lings = [...porLing].map(([n, b]) => ({n, b})).sort((a, b) => b.b - a.b);
+  const porDia = new Map();
+  eventos.forEach(e => { const k = chaveDia(e.ms); porDia.set(k, (porDia.get(k) || 0) + 1); });
+  return {D, eventos, repos, proprios, forks, lings, porDia, bytes: lings.reduce((s, l) => s + l.b, 0),
+    gerado: Date.parse(D.gerado), criadoConta: Date.parse(D.perfil.criado),
+    commits: proprios.reduce((s, r) => s + (r.commits || 0), 0),
+    prs: proprios.reduce((s, r) => s + (r.prsTotal || 0), 0),
+    prsMesclados: proprios.reduce((s, r) => s + r.prs.filter(p => p.estado === 'merged').length, 0),
+    releases: proprios.reduce((s, r) => s + r.rels.length, 0)};
+};
+
+/* ---------- corpos celestes ---------- */
+const SOL_R = 26;
+let CORPOS = [], SOL = null, RAIO_SISTEMA = 600;
+const base = (no, inc) => ({u: [Math.cos(no), 0, Math.sin(no)], v: [-Math.sin(no) * Math.cos(inc), Math.sin(inc), Math.cos(no) * Math.cos(inc)]});
+const rotZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; };
+const rotY = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; };
+const mul3 = (a, b) => { const o = new Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; };
+const ap3 = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+const faixas = (langs, total) => {
+  const top = langs.slice(0, 5), resto = langs.slice(5).reduce((s, l) => s + l.b, 0);
+  const lista = top.map(l => ({cor: corLing(l.n), f: l.b / total}));
+  if (resto > 0) lista.push({cor: hexRgb('#8b949e'), f: resto / total});
+  const cols = new Float32Array(18), lims = new Float32Array(6);
+  let acc = 0;
+  lista.forEach((x, i) => { cols.set(x.cor, i * 3); acc += x.f; lims[i] = acc; });
+  return {cols, lims, n: lista.length};
+};
+const criarCorpos = () => {
+  const props = EST.proprios, maxKB = Math.max(1, ...props.map(r => r.bytes / 1024));
+  const k = 26 / Math.cbrt(maxKB);
+  let orbAnt = 0, extAnt = 0;
+  const lista = [];
+  props.forEach((r, i) => {
+    const rnd = aleatorio(semente(r.nome));
+    const R = Math.max(4.5, k * Math.cbrt(Math.max(r.bytes, 512) / 1024));
+    const nRel = Math.min(r.rels.length, 4);
+    const anelIn = R * 1.42, anelOut = nRel ? R * (1.42 + 0.26 * nRel) : 0;
+    const nLuas = Math.min(r.prsTotal || 0, 26);
+    const luaIn = Math.max(R * 1.65, anelOut + 3.5), luaOut = luaIn + (nLuas ? Math.min(15, 2 + nLuas * 0.6) : 0);
+    const ext = Math.max(R, anelOut, nLuas ? luaOut + 1.6 : 0);
+    const orb = i === 0 ? SOL_R + 22 + ext : orbAnt + extAnt + ext + 11;
+    orbAnt = orb; extAnt = ext;
+    const tilt = 0.12 + rnd() * 0.42;
+    const tiltM = rotZ(tilt);
+    const {u, v} = base(rnd() * 6.283, (rnd() - 0.5) * 0.07);
+    const fx = faixas(r.langs.length ? r.langs : [{n: 'outra', b: 1}], Math.max(r.bytes, 1));
+    const luas = [];
+    for (let j = 0; j < nLuas; j++) {
+      const pr = r.prs[j];
+      const b2 = base(rnd() * 6.283, (rnd() - 0.5) * 1.0);
+      const o = luaIn + rnd() * (luaOut - luaIn);
+      luas.push({r: 0.7 + rnd() * 0.75, orb: o, u: ap3(tiltM, b2.u), v: ap3(tiltM, b2.v), fase: rnd() * 6.283, vel: (0.8 + rnd() * 0.5) * 2.4 / Math.sqrt(o / 10),
+        ms: pr ? pr.msC : r.msCriado, cor: pr && pr.estado === 'open' ? [0.96, 0.72, 0.29] : pr && pr.estado === 'closed' ? [0.42, 0.42, 0.44] : [0.72, 0.67, 0.84], pos: [0, 0, 0], vis: true});
+    }
+    const dias = (Date.now() - r.msPush) / DIA;
+    lista.push({tipo: 'planeta', repo: r, R, orb, ext, u, v, fase: i * 2.39996 + 0.5, omega: (2 * Math.PI) / (34 * Math.pow(orb / 100, 1.5)),
+      tilt, tiltM, spinVel: 0.12 + rnd() * 0.22, seed: rnd() * 40, rocky: r.langs.length <= 1 ? 1 : 0, fx, glow: fx.cols.slice(0, 3),
+      nRel, anelIn, anelOut, anelCor: misturar([0.93, 0.87, 0.74], Array.from(fx.cols.slice(0, 3)), 0.18), luas,
+      atividade: clamp(1 - dias / 21, 0, 1), pos: [0, 0, 0], tela: null, vis: true, nascido: true, nasc: 0, esc: 1, buf: null, nPts: 0});
+  });
+  RAIO_SISTEMA = orbAnt + extAnt;
+  EST.forks.forEach((r, i) => {
+    const q = 60 + i * 12, Q = RAIO_SISTEMA + 24 + i * 40;
+    const a = (q + Q) / 2, e = (Q - q) / (Q + q);
+    const {u, v} = base(0.9 + i * 1.7, 0.52 - i * 0.2);
+    const n = (2 * Math.PI) / (34 * Math.pow(a / 100, 1.5));
+    lista.push({tipo: 'cometa', repo: r, R: 4.2, a, e, b: a * Math.sqrt(1 - e * e), u, v, w: 2.3 + i, n, M0: -1.15 - i * 2, ext: 8,
+      fase: 0, tiltM: rotZ(0.3), spinVel: 0.5, seed: 7 + i, rocky: 1, fx: {cols: new Float32Array([0.85, 0.92, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), lims: new Float32Array([1, 1, 1, 1, 1, 1]), n: 1},
+      glow: [0.55, 0.8, 1], luas: [], nRel: 0, atividade: 0, pos: [0, 0, 0], vel: [1, 0, 0], tela: null, vis: true, nascido: true, nasc: 0, esc: 1, buf: null, nPts: 0,
+      cauda: Array.from({length: 240}, (_, k) => ({s: k / 240, a: Math.random(), b: Math.random(), c: Math.random()}))});
+  });
+  SOL = {tipo: 'sol', R: SOL_R, pos: [0, 0, 0], tela: null, vis: true};
+  return lista;
+};
+const kepler = (M, e) => { M = ((M + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; let E = e < 0.8 ? M : Math.PI * Math.sign(M || 1); for (let i = 0; i < 10; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E; };
+const posCometa = (c, t) => {
+  const E = kepler(c.M0 + c.n * t, c.e);
+  const x = c.a * (Math.cos(E) - c.e), y = c.b * Math.sin(E);
+  const cw = Math.cos(c.w), sw = Math.sin(c.w);
+  const X = x * cw - y * sw, Y = x * sw + y * cw;
+  return [c.u[0] * X + c.v[0] * Y, c.u[1] * X + c.v[1] * Y, c.u[2] * X + c.v[2] * Y];
+};
+const posPlaneta = (c, ang) => { const x = Math.cos(ang) * c.orb, y = Math.sin(ang) * c.orb; return [c.u[0] * x + c.v[0] * y, c.u[1] * x + c.v[1] * y, c.u[2] * x + c.v[2] * y]; };
+
+/* ---------- WebGL ---------- */
+const cv = $('#gl');
+let gl = null;
+try { gl = cv.getContext('webgl', {antialias: true, alpha: false, powerPreference: 'high-performance'}) || cv.getContext('experimental-webgl'); } catch (err) { gl = null; }
+const PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+const RUIDO = `
+float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}`;
+const SH = {
+  fundoV: 'attribute vec2 aC;varying vec2 vUv;void main(){vUv=aC*0.5+0.5;gl_Position=vec4(aC,0.0,1.0);}',
+  fundoF: PREC + `varying vec2 vUv;uniform vec2 uRes;
+float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 c=mix(vec3(0.030,0.043,0.080),vec3(0.010,0.014,0.030),clamp(vUv.y,0.0,1.0));
+vec2 q=(vUv-vec2(0.5,0.47))*vec2(uRes.x/uRes.y,1.0);c+=vec3(0.018,0.026,0.050)*exp(-dot(q,q)*2.0);
+c*=mix(0.62,1.0,smoothstep(1.25,0.25,length(q)));c+=(hh(gl_FragCoord.xy)-0.5)/255.0;gl_FragColor=vec4(c,1.0);}`,
+  estV: `attribute vec3 aD;attribute vec3 aI;uniform mat4 uVR;uniform mat4 uP;uniform float uT;uniform float uPx;varying float vA;varying vec3 vC;
+void main(){gl_Position=uP*(uVR*vec4(aD*8000.0,1.0));gl_PointSize=aI.x*uPx;
+vA=0.6+0.4*sin(uT*(0.4+aI.y*1.8)+aI.y*41.0);vC=mix(vec3(0.70,0.80,1.0),vec3(1.0,0.86,0.68),aI.z);}`,
+  estF: PREC + 'varying float vA;varying vec3 vC;void main(){float d=length(gl_PointCoord-0.5);float a=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vC*a*a*vA,1.0);}',
+  nebV: 'attribute vec2 aC;uniform mat4 uVR;uniform mat4 uP;uniform vec3 uDir;uniform float uTam;varying vec2 vUv;void main(){vUv=aC*0.5+0.5;vec4 v=uVR*vec4(uDir*9000.0,1.0);v.xy+=aC*uTam;gl_Position=uP*v;}',
+  nebF: PREC + 'varying vec2 vUv;uniform sampler2D uTex;uniform vec3 uCor;uniform float uAlfa;void main(){float a=texture2D(uTex,vUv).r;gl_FragColor=vec4(uCor*a*uAlfa,1.0);}',
+  esfV: 'attribute vec3 aPos;uniform mat4 uVP;uniform mat4 uM;uniform mat3 uN;varying vec3 vObj;varying vec3 vNor;varying vec3 vPos;void main(){vObj=aPos;vec4 w=uM*vec4(aPos,1.0);vPos=w.xyz;vNor=uN*aPos;gl_Position=uVP*w;}',
+  planF: PREC + `varying vec3 vObj;varying vec3 vNor;varying vec3 vPos;
+uniform vec3 uCam;uniform vec3 uCols[6];uniform float uLim[6];uniform float uNB;uniform float uSeed;uniform float uRocky;uniform float uT;
+uniform vec3 uGlow;uniform float uHi;uniform float uDim;uniform float uEmis;` + RUIDO + `
+vec3 faixa(float a){vec3 c=uCols[0];for(int i=1;i<6;i++){if(float(i)<uNB){float e=uLim[i-1];c=mix(c,uCols[i],smoothstep(e-0.007,e+0.007,a));}}return c;}
+void main(){vec3 n=normalize(vNor);vec3 L=normalize(-vPos);vec3 V=normalize(uCam-vPos);vec3 p=normalize(vObj);
+float w=fbm(p*2.6+uSeed);float a=clamp(abs(p.y)+(w-0.5)*0.085*(1.0-uRocky),0.0,1.0);vec3 base=faixa(a);
+float est=fbm(vec3(p.x*1.4+uT*0.012,p.y*24.0,p.z*1.4)+uSeed*1.7);vec3 gas=base*(0.80+0.40*est);
+float ter=fbm(p*5.5+uSeed*2.3);float cr=smoothstep(0.64,0.70,n3(p*9.0+uSeed))*0.22;vec3 roc=base*(0.58+0.74*ter)*(1.0-cr);
+vec3 alb=mix(gas,roc,uRocky);float ndl=dot(n,L);float dif=smoothstep(-0.16,0.6,ndl);
+float nv=max(dot(n,V),0.0);vec3 col=alb*(0.11+1.0*dif+0.24*nv*(1.0-dif))+alb*uEmis;float fr=pow(1.0-nv,2.6);
+col+=uGlow*fr*(0.16+0.84*smoothstep(-0.3,0.6,ndl))*(0.5+uHi);
+col=mix(col,vec3(dot(col,vec3(0.3,0.59,0.11)))*0.32,uDim);gl_FragColor=vec4(col,1.0);}`,
+  solF: PREC + `varying vec3 vObj;varying vec3 vNor;varying vec3 vPos;uniform vec3 uCam;uniform float uT;` + RUIDO + `
+void main(){vec3 n=normalize(vNor);vec3 V=normalize(uCam-vPos);vec3 p=normalize(vObj);
+float g=fbm(p*4.0+vec3(0.0,uT*0.04,uT*0.02));float g2=fbm(p*13.0-vec3(uT*0.06,0.0,uT*0.03));float mu=max(dot(n,V),0.0);
+float k=clamp(g*0.75+g2*0.45,0.0,1.0);vec3 c=mix(vec3(0.80,0.30,0.06),vec3(1.0,0.62,0.20),smoothstep(0.30,0.62,k));
+c=mix(c,vec3(1.0,0.93,0.72),smoothstep(0.58,0.90,k));c*=0.52+0.62*pow(mu,0.42);c+=vec3(1.0,0.55,0.18)*pow(1.0-mu,3.0)*0.35;
+gl_FragColor=vec4(c*1.1,1.0);}`,
+  anelV: 'attribute vec2 aAR;uniform mat4 uVP;uniform mat4 uM;uniform float uIn;uniform float uOut;varying float vR;varying vec3 vPos;void main(){float r=mix(uIn,uOut,aAR.y);vec4 w=uM*vec4(cos(aAR.x)*r,0.0,sin(aAR.x)*r,1.0);vPos=w.xyz;vR=aAR.y;gl_Position=uVP*w;}',
+  anelF: PREC + `varying float vR;varying vec3 vPos;uniform float uNA;uniform float uVis;uniform vec3 uCor;uniform float uAlfa;uniform vec3 uNorm;uniform float uSeed;uniform vec3 uPC;uniform float uPR;
+float hs(float x){return fract(sin(x*91.7+uSeed)*43758.5453);}
+void main(){float k=vR*uNA;float b=fract(k);float id=floor(k);if(id>=uVis)discard;
+float forma=smoothstep(0.0,0.14,b)*smoothstep(1.0,0.80,b);float fino=0.82+0.18*sin(vR*38.0+hs(id)*6.2831);
+vec3 L=normalize(-vPos);float luz=0.30+0.70*abs(dot(uNorm,L));vec3 oc=vPos-uPC;float bq=dot(oc,L);float cq=dot(oc,oc)-uPR*uPR;
+float sombra=(bq<0.0&&bq*bq-cq>0.0)?0.22:1.0;gl_FragColor=vec4(uCor*luz*sombra,forma*fino*uAlfa*(0.6+0.4*hs(id+3.0)));}`,
+  linV: 'attribute vec4 aP;uniform mat4 uVP;varying float vT;void main(){vT=aP.w;gl_Position=uVP*vec4(aP.xyz,1.0);}',
+  linF: PREC + 'varying float vT;uniform vec3 uCor;uniform float uAlfa;uniform float uTrac;void main(){if(uTrac>0.5&&fract(vT*150.0)>0.5)discard;gl_FragColor=vec4(uCor,uAlfa);}',
+  bilV: 'attribute vec2 aC;uniform mat4 uV;uniform mat4 uP;uniform vec3 uCen;uniform float uTam;varying vec2 vUv;void main(){vUv=aC;vec4 v=uV*vec4(uCen,1.0);v.xy+=aC*uTam;gl_Position=uP*v;}',
+  bilF: PREC + `varying vec2 vUv;uniform vec3 uCor;uniform float uAlfa;uniform float uModo;uniform float uT;
+void main(){float d=length(vUv);if(d>1.0)discard;float a;
+if(uModo<0.5){a=exp(-d*d*5.0)*(1.0-d);}
+else if(uModo<1.5){float an=atan(vUv.y,vUv.x);float r=0.55+0.45*sin(an*9.0+sin(an*4.0+uT*0.21)*1.6+uT*0.05);r*=0.6+0.4*sin(an*17.0-uT*0.12);
+a=exp(-d*6.0)*1.1+exp(-d*2.6)*0.42*r;a*=smoothstep(1.0,0.55,d);}
+else{a=smoothstep(0.09,0.0,abs(d-0.78))*(1.0-d*0.3);}
+gl_FragColor=vec4(uCor*a*uAlfa,1.0);}`,
+  parV: 'attribute vec3 aP;attribute vec4 aC;attribute float aS;uniform mat4 uVP;uniform float uFoco;varying vec4 vC;void main(){vec4 c=uVP*vec4(aP,1.0);gl_Position=c;gl_PointSize=clamp(aS*uFoco/max(c.w,1.0),1.0,48.0);vC=aC;}',
+  parF: PREC + 'varying vec4 vC;void main(){float d=length(gl_PointCoord-0.5);float a=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vC.rgb*vC.a*a,1.0);}'
+};
+let P = {}, MALHA = {}, TEX = null, atribAtivos = [], progAtual = null;
+const compilar = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+const programa = (vs, fs) => {
+  const p = gl.createProgram(); gl.attachShader(p, compilar(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compilar(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const a = {}, u = {};
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i < n; i++) { const inf = gl.getActiveAttrib(p, i); a[inf.name] = gl.getAttribLocation(p, inf.name); }
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const inf = gl.getActiveUniform(p, i); u[inf.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, inf.name); }
+  return {p, a, u};
+};
+const usar = pr => { if (progAtual === pr) return; atribAtivos.forEach(l => gl.disableVertexAttribArray(l)); atribAtivos = []; gl.useProgram(pr.p); progAtual = pr; };
+const atrib = (pr, nome, buf, tam, passo = 0, desl = 0) => { const l = pr.a[nome]; if (l === undefined || l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, tam, gl.FLOAT, false, passo, desl); if (!atribAtivos.includes(l)) atribAtivos.push(l); };
+const U = (pr, nome) => pr.u[nome] ?? null;
+const buffer = (dados, uso) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, uso || gl.STATIC_DRAW); return b; };
+const malhaEsfera = (seg, an) => {
+  const pos = [], idx = [];
+  for (let y = 0; y <= an; y++) { const th = y / an * Math.PI; for (let x = 0; x <= seg; x++) { const ph = x / seg * Math.PI * 2; pos.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); } }
+  for (let y = 0; y < an; y++) for (let x = 0; x < seg; x++) { const a = y * (seg + 1) + x, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return {vb: buffer(new Float32Array(pos)), ib, n: idx.length};
+};
+const texturaNebulosa = () => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const rnd = aleatorio(91);
+  g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
+  try { g.filter = 'blur(10px)'; } catch (err) { /* sem filtro */ }
+  for (let i = 0; i < 26; i++) {
+    const x = 128 + (rnd() - 0.5) * 150, y = 128 + (rnd() - 0.5) * 110, r = 18 + rnd() * 62;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${0.10 + rnd() * 0.22})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  g.filter = 'none';
+  const borda = g.createRadialGradient(128, 128, 60, 128, 128, 128); borda.addColorStop(0, 'rgba(0,0,0,0)'); borda.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = borda; g.fillRect(0, 0, 256, 256);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+};
+const NEBULOSAS = [{d: [0.62, 0.22, -0.75], tam: 4200, cor: [0.10, 0.32, 0.42], a: 0.55}, {d: [-0.78, -0.12, 0.6], tam: 4800, cor: [0.40, 0.16, 0.26], a: 0.4}, {d: [0.1, 0.72, 0.68], tam: 3600, cor: [0.34, 0.25, 0.10], a: 0.32}];
+let ESTRELAS = null, N_EST = 0, PART = null, partDados = null;
+const MAX_PART = 900;
+const iniciarGL = () => {
+  P.fundo = programa(SH.fundoV, SH.fundoF); P.est = programa(SH.estV, SH.estF); P.neb = programa(SH.nebV, SH.nebF);
+  P.plan = programa(SH.esfV, SH.planF); P.sol = programa(SH.esfV, SH.solF); P.anel = programa(SH.anelV, SH.anelF);
+  P.lin = programa(SH.linV, SH.linF); P.bil = programa(SH.bilV, SH.bilF); P.par = programa(SH.parV, SH.parF);
+  MALHA.alta = malhaEsfera(72, 44); MALHA.baixa = malhaEsfera(20, 14);
+  const ar = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * Math.PI * 2; ar.push(a, 0, a, 1); }
+  MALHA.anel = {b: buffer(new Float32Array(ar)), n: 258};
+  MALHA.quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+  MALHA.tri = buffer(new Float32Array([-1, -1, 3, -1, -1, 3]));
+  const rnd = aleatorio(2026), est = [];
+  N_EST = 2800;
+  for (let i = 0; i < N_EST; i++) {
+    let x, y, z;
+    if (i < N_EST * 0.32) { const ang = rnd() * 6.283, lat = (rnd() + rnd() + rnd() - 1.5) * 0.16; x = Math.cos(ang) * Math.cos(lat); y = Math.sin(lat); z = Math.sin(ang) * Math.cos(lat); const t = 0.55, yy = y * Math.cos(t) - z * Math.sin(t); z = y * Math.sin(t) + z * Math.cos(t); y = yy; }
+    else { const zz = rnd() * 2 - 1, ph = rnd() * 6.283, r = Math.sqrt(1 - zz * zz); x = r * Math.cos(ph); y = zz; z = r * Math.sin(ph); }
+    est.push(x, y, z, 0.7 + Math.pow(rnd(), 4) * 2.6, rnd(), rnd());
+  }
+  ESTRELAS = buffer(new Float32Array(est));
+  partDados = new Float32Array(MAX_PART * 8);
+  PART = buffer(partDados, gl.DYNAMIC_DRAW);
+  TEX = texturaNebulosa();
+};
+const criarBuffersOrbitas = () => {
+  CORPOS.forEach(c => {
+    if (c.buf) gl.deleteBuffer(c.buf);
+    const N = 360, d = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) {
+      let p;
+      if (c.tipo === 'cometa') { const E = i / N * Math.PI * 2; const x = c.a * (Math.cos(E) - c.e), y = c.b * Math.sin(E); const cw = Math.cos(c.w), sw = Math.sin(c.w); const X = x * cw - y * sw, Y = x * sw + y * cw; p = [c.u[0] * X + c.v[0] * Y, c.u[1] * X + c.v[1] * Y, c.u[2] * X + c.v[2] * Y]; }
+      else p = posPlaneta(c, i / N * Math.PI * 2);
+      d.set(p, i * 4); d[i * 4 + 3] = i / N;
+    }
+    c.buf = buffer(d); c.nPts = N;
+  });
+};
+
+/* ---------- matrizes e câmera ---------- */
+const FOV = 40 * Math.PI / 180;
+let W = 1, H = 1, DPR = 1, VP = null, VIEW = null, PROJ = null, VR = null, OLHO = [0, 0, 1];
+const cam = {yaw: -0.72, pitch: 0.5, dist: 1200, distAlvo: 1200, alvo: [0, 0, 0], vYaw: 0, vPitch: 0, foco: null, desl: [0, 0], deslAlvo: [0, 0]};
+const persp = (asp, near, far) => { const f = 1 / Math.tan(FOV / 2), m = new Float32Array(16); m[0] = f / asp; m[5] = f; m[10] = (far + near) / (near - far); m[11] = -1; m[14] = 2 * far * near / (near - far); return m; };
+const olharPara = (e, c) => {
+  let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = zz, xy = 0, xz = -zx; l = Math.hypot(xx, xy, xz) || 1; xx /= l; xz /= l;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]);
+};
+const mul4 = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+const modelo = (pos, rot, s) => { const m = new Float32Array(16); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) m[c * 4 + r] = rot[c * 3 + r] * s; m[12] = pos[0]; m[13] = pos[1]; m[14] = pos[2]; m[15] = 1; return m; };
+const retrato = () => W / H < 0.8;
+const distAjuste = () => {
+  const planetas = CORPOS.filter(c => c.tipo === 'planeta');
+  const p4 = planetas[Math.min(3, planetas.length - 1)];
+  const R = retrato() && p4 ? Math.max(p4.orb + p4.ext, RAIO_SISTEMA * 0.42) + 14 : RAIO_SISTEMA + 18;
+  const pit = cam.pitchAlvo ?? cam.pitch, f = 1 / Math.tan(FOV / 2), asp = W / H, [m8, m9] = deslBase();
+  const lim = retrato() ? {x: 0.97, baixo: -0.8, cima: 0.5} : {x: 0.95, baixo: -0.74, cima: 0.66};
+  const cabe = d => {
+    for (let k = 0; k < 72; k++) {
+      const th = k / 72 * Math.PI * 2, x = Math.cos(th) * R, z = Math.sin(th) * R, prof = d - z * Math.cos(pit);
+      if (prof <= 1) return false;
+      const xn = x * f / asp / prof - m8, yn = -z * Math.sin(pit) * f / prof - m9;
+      if (Math.abs(xn) > lim.x || yn < lim.baixo || yn > lim.cima) return false;
+    }
+    return true;
+  };
+  let lo = R * 0.3, hi = R * 20;
+  for (let i = 0; i < 32; i++) { const m = (lo + hi) / 2; if (cabe(m)) hi = m; else lo = m; }
+  return hi;
+};
+const deslBase = () => retrato() ? [0, 0.12] : W > 900 ? [-0.06, -0.05] : [0, -0.02];
+const projetar = p => {
+  const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
+  if (w <= 0.01) return null;
+  return {x: (x / w * 0.5 + 0.5) * W, y: (0.5 - y / w * 0.5) * H, w};
+};
+const raioTela = (R, w) => R * PROJ[5] * H / 2 / w;
+const matrizes = () => {
+  const cp = Math.cos(cam.pitch);
+  OLHO = [cam.alvo[0] + cam.dist * cp * Math.sin(cam.yaw), cam.alvo[1] + cam.dist * Math.sin(cam.pitch), cam.alvo[2] + cam.dist * cp * Math.cos(cam.yaw)];
+  VIEW = olharPara(OLHO, cam.alvo);
+  PROJ = persp(W / H, Math.max(0.5, cam.dist * 0.015), cam.dist * 40 + 20000);
+  PROJ[8] = cam.desl[0]; PROJ[9] = cam.desl[1];
+  VP = mul4(PROJ, VIEW);
+  VR = VIEW.slice(); VR[12] = VR[13] = VR[14] = 0;
+};
+
+/* ---------- linha do tempo ---------- */
+const TL = {t0: 0, t1: 0, cob: 0, tempo: 0, tocando: false, prog: 1, dias: [], cum: [], total: 1, idx: 0, asc: [], agora: true};
+const prepararTempo = () => {
+  TL.t0 = inicioDia(EST.criadoConta); TL.t1 = Math.max(Date.now(), EST.gerado); TL.cob = EST.gerado - 90 * DIA;
+  TL.asc = EST.eventos.slice().sort((a, b) => a.ms - b.ms);
+  const criacoes = new Map();
+  [...EST.proprios, ...EST.forks].forEach(r => { const k = chaveDia(r.msCriado); criacoes.set(k, (criacoes.get(k) || 0) + 1); });
+  TL.dias = []; TL.cum = [0];
+  const d = new Date(TL.t0);
+  while (d.getTime() < TL.t1) {
+    const ini = d.getTime(), k = chaveDia(ini);
+    d.setDate(d.getDate() + 1);
+    const ev = EST.porDia.get(k) || 0, cr = criacoes.get(k) || 0;
+    const peso = 0.1 + (ev ? 0.9 + 0.5 * Math.log2(1 + ev) : 0) + cr * 1.1;
+    TL.dias.push({ini, fim: Math.min(d.getTime(), TL.t1), peso});
+    TL.cum.push(TL.cum[TL.cum.length - 1] + peso);
+  }
+  TL.total = TL.cum[TL.cum.length - 1] || 1;
+  TL.tempo = TL.t1; TL.agora = true; TL.prog = 1; TL.idx = TL.asc.length;
+};
+const tempoDeProg = p => {
+  const alvo = clamp(p, 0, 1) * TL.total;
+  let lo = 0, hi = TL.dias.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (TL.cum[m] <= alvo) lo = m; else hi = m - 1; }
+  const dia = TL.dias[lo]; if (!dia) return TL.t1;
+  return dia.ini + clamp((alvo - TL.cum[lo]) / dia.peso, 0, 1) * (dia.fim - dia.ini);
+};
+const progDeTempo = t => {
+  let i = TL.dias.findIndex(d => t < d.fim); if (i < 0) return 1;
+  const dia = TL.dias[i];
+  return (TL.cum[i] + clamp((t - dia.ini) / (dia.fim - dia.ini), 0, 1) * dia.peso) / TL.total;
+};
+const xDeTempo = t => clamp((t - TL.t0) / (TL.t1 - TL.t0), 0, 1);
+
+/* ---------- estado de interação ---------- */
+let sel = null, sobre = null, filtro = null, tSim = 0, ocioso = 0, ultimo = performance.now();
+let mov = matchMedia('(prefers-reduced-motion: reduce)');
+let reduzido = mov.matches;
+if (mov.addEventListener) mov.addEventListener('change', e => { reduzido = e.matches; });
+const pulsos = [], faiscas = [];
+const corposVisiveis = () => CORPOS.filter(c => c.vis);
+const ordemNav = () => CORPOS.filter(c => c.vis);
+
+/* ---------- miniaturas 2D ---------- */
+const MINI = new Map();
+const miniatura = (c, px = 112) => {
+  const chave = (c.tipo === 'sol' ? 'sol' : c.repo.nome) + px;
+  if (MINI.has(chave)) return MINI.get(chave);
+  const k = document.createElement('canvas'); k.width = k.height = px; const g = k.getContext('2d');
+  const m = px / 2;
+  if (c.tipo === 'sol') {
+    const gr = g.createRadialGradient(m * 0.8, m * 0.75, 2, m, m, m * 0.8); gr.addColorStop(0, '#fff3cf'); gr.addColorStop(0.55, '#f6b84b'); gr.addColorStop(1, '#b8501a');
+    g.fillStyle = gr; g.beginPath(); g.arc(m, m, m * 0.8, 0, 7); g.fill();
+  } else if (c.tipo === 'cometa') {
+    const gr = g.createLinearGradient(px * 0.05, px * 0.85, m * 1.3, m * 0.75); gr.addColorStop(0, 'rgba(159,211,255,0)'); gr.addColorStop(1, 'rgba(159,211,255,.85)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(px * 0.05, px * 0.92); g.lineTo(m * 1.3, m * 0.62); g.lineTo(m * 1.42, m * 0.9); g.closePath(); g.fill();
+    g.fillStyle = '#e4f2ff'; g.beginPath(); g.arc(m * 1.38, m * 0.74, px * 0.13, 0, 7); g.fill();
+  } else {
+    const R = c.nRel ? m * 0.6 : m * 0.82;
+    if (c.nRel) { g.strokeStyle = 'rgba(232,220,192,.55)'; g.lineWidth = px * 0.035; for (let i = 0; i < c.nRel; i++) { g.beginPath(); g.ellipse(m, m, R * (1.3 + i * 0.22), R * (0.34 + i * 0.06), -0.35, Math.PI, 2 * Math.PI); g.stroke(); } }
+    g.save(); g.beginPath(); g.arc(m, m, R, 0, 7); g.clip();
+    for (let y = -R; y <= R; y += 1) {
+      const a = Math.abs(y + 0.5) / R; let i = 0;
+      while (i < c.fx.n - 1 && a > c.fx.lims[i]) i++;
+      g.fillStyle = rgbHex(Array.from(c.fx.cols.slice(i * 3, i * 3 + 3))); g.fillRect(m - R, m + y, 2 * R, 1.2);
+    }
+    if (c.rocky) { const rnd = aleatorio(semente(c.repo.nome)); for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(0,0,0,${0.08 + rnd() * 0.12})`; g.beginPath(); g.arc(m + (rnd() - 0.5) * R * 1.6, m + (rnd() - 0.5) * R * 1.6, R * (0.08 + rnd() * 0.16), 0, 7); g.fill(); } }
+    const sh = g.createRadialGradient(m - R * 0.45, m - R * 0.45, R * 0.1, m - R * 0.1, m - R * 0.1, R * 1.25); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.7)');
+    g.fillStyle = sh; g.fillRect(m - R, m - R, 2 * R, 2 * R); g.restore();
+    if (c.nRel) { g.strokeStyle = 'rgba(232,220,192,.75)'; g.lineWidth = px * 0.035; for (let i = 0; i < c.nRel; i++) { g.beginPath(); g.ellipse(m, m, R * (1.3 + i * 0.22), R * (0.34 + i * 0.06), -0.35, 0, Math.PI); g.stroke(); } }
+  }
+  const url = k.toDataURL('image/png'); MINI.set(chave, url); return url;
+};
+
+/* ---------- interface: cabeçalho e legenda ---------- */
+const montarCabecalho = () => {
+  const p = EST.D.perfil;
+  $('#avatar').src = p.avatar || '';
+  $('#nome').textContent = p.login;
+  const meses = Math.max(1, Math.round((Date.now() - EST.criadoConta) / (30.44 * DIA)));
+  $('#desde').textContent = 'No GitHub desde ' + dfLonga.format(EST.criadoConta) + ', há ' + plural(meses, 'mês', 'meses') + '.';
+  const nf_ = EST.forks.length;
+  const itens = [
+    [nf.format(EST.proprios.length), 'repositórios' + (nf_ ? ' e ' + plural(nf_, 'fork', 'forks') : '')],
+    [nf.format(EST.eventos.length), 'eventos em 90 dias'],
+    [nf.format(EST.porDia.size), 'dias com atividade'],
+    [fmtBytes(EST.bytes), 'de código próprio']
+  ];
+  $('#numeros').innerHTML = itens.map(([v, r]) => `<div><dt>${esc(r)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  atualizarFonte();
+};
+let aoVivoEm = null, apiOk = false;
+const atualizarFonte = (msg) => {
+  const el = $('#fonte');
+  const quando = aoVivoEm ? 'Atualizado do GitHub às ' + dfHora.format(aoVivoEm) + '.' : 'Dados de ' + dfLonga.format(EST.gerado) + ', ' + dfHora.format(EST.gerado) + '.';
+  el.innerHTML = esc(msg || quando) + (apiOk && !msg ? ' <button id="b-vivo">Atualizar agora</button>' : '') + (msg ? '' : ` <a href="${esc(EST.D.perfil.url)}" target="_blank" rel="noopener">Ver no GitHub</a>`);
+  const b = $('#b-vivo'); if (b) b.onclick = aoVivo;
+  $('#ajuda-dados').textContent = 'Fonte: API pública do GitHub e páginas públicas dos repositórios. ' + quando + ' A API guarda só os últimos 90 dias de eventos.';
+};
+const montarLegenda = () => {
+  const tot = EST.bytes || 1;
+  const vis = EST.lings.filter(l => l.b / tot >= 0.004);
+  $('#barra').innerHTML = vis.map(l => `<i style="width:${(l.b / tot * 100).toFixed(2)}%;background:${hexLing(l.n)}" title="${esc(l.n)}"></i>`).join('');
+  $('#langs').innerHTML = vis.slice(0, 10).map(l => `<li><button data-l="${esc(l.n)}" aria-pressed="false"><i style="background:${hexLing(l.n)}"></i>${esc(l.n)}<em>${nf1.format(l.b / tot * 100)}%</em></button></li>`).join('');
+  $('#langs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    filtro = filtro === b.dataset.l ? null : b.dataset.l;
+    $('#langs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.l === filtro)));
+  }));
+};
+
+/* ---------- interface: linha do tempo ---------- */
+const montarTempo = () => {
+  const meses = [], d = new Date(TL.t0); d.setDate(1); d.setMonth(d.getMonth() + 1);
+  while (d.getTime() < TL.t1) { meses.push(d.getTime()); d.setMonth(d.getMonth() + 1); }
+  $('#meses').innerHTML = meses.map(t => `<span style="left:${(xDeTempo(t) * 100).toFixed(2)}%">${esc(mesCurto(t))}</span>`).join('');
+  $('#cobertura').style.width = (xDeTempo(TL.cob) * 100).toFixed(2) + '%';
+  const porDia = new Map();
+  const todos = [...EST.proprios, ...EST.forks].sort((a, b) => a.msCriado - b.msCriado);
+  $('#marcos').innerHTML = todos.map(r => {
+    const k = chaveDia(r.msCriado), n = porDia.get(k) || 0; porDia.set(k, n + 1);
+    const cor = r.fork ? '#cfe6ff' : hexLing(r.principal);
+    return `<button style="left:calc(${(xDeTempo(r.msCriado) * 100).toFixed(2)}% + ${Math.floor(n / 4) * 9}px);top:${35 - (n % 4) * 8}px;background:${cor}" data-r="${esc(r.nome)}" title="${esc(r.nome)}, criado em ${esc(dfCurtaAno.format(r.msCriado))}" aria-label="${esc(r.nome)}, criado em ${esc(dfLonga.format(r.msCriado))}"></button>`;
+  }).join('');
+  $('#marcos').querySelectorAll('button').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); const c = CORPOS.find(x => x.repo.nome === b.dataset.r); if (c) { definirTempo(TL.t1); selecionar(c); } }));
+  desenharHisto();
+  atualizarCursor();
+};
+const desenharHisto = () => {
+  const c = $('#histo'), r = c.getBoundingClientRect(); if (!r.width) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  const max = Math.max(1, ...EST.porDia.values()), bw = Math.max(2, r.width / Math.max(1, (TL.t1 - TL.t0) / DIA) * 0.75);
+  for (const [k, n] of EST.porDia) {
+    const t = msDeChave(k) + DIA / 2, x = xDeTempo(t) * r.width, h = Math.max(2, Math.sqrt(n / max) * (r.height - 3));
+    g.fillStyle = t <= TL.tempo ? 'rgba(246,184,75,.9)' : 'rgba(246,184,75,.28)';
+    g.fillRect(x - bw / 2, r.height - h - 1, bw, h);
+  }
+};
+const atualizarCursor = () => {
+  const x = xDeTempo(TL.tempo) * 100;
+  const cur = $('#cursor'); cur.style.left = x.toFixed(3) + '%';
+  const txt = TL.agora ? 'Hoje' : dfCurtaAno.format(TL.tempo);
+  $('#q-data').textContent = txt;
+  cur.setAttribute('aria-valuemin', '0'); cur.setAttribute('aria-valuemax', '100'); cur.setAttribute('aria-valuenow', x.toFixed(0)); cur.setAttribute('aria-valuetext', TL.agora ? 'Hoje' : dfLonga.format(TL.tempo));
+  const nRepos = EST.proprios.filter(r => r.msCriado <= TL.tempo).length, nEv = EST.eventos.filter(e => e.ms <= TL.tempo).length;
+  $('#q-conta').textContent = TL.agora ? plural(EST.proprios.length, 'repositório', 'repositórios') + ' e ' + plural(EST.eventos.length, 'evento', 'eventos') : plural(nRepos, 'repositório', 'repositórios') + ' e ' + plural(nEv, 'evento', 'eventos') + ' até aqui';
+  $('#ico-play').innerHTML = TL.tocando ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8 5.5v13l10.5-6.5z"/>';
+  $('#b-play').setAttribute('aria-label', TL.tocando ? 'Pausar' : 'Ver o sistema se formar');
+};
+const aplicarTempo = (animar) => {
+  const t = TL.tempo, agoraMs = performance.now();
+  CORPOS.forEach(c => {
+    const deveria = c.repo.msCriado <= t || TL.agora;
+    if (deveria && !c.vis) { c.vis = true; if (animar && !reduzido) { c.nasc = agoraMs; pulsar(c, c.tipo === 'cometa' ? [0.6, 0.85, 1] : Array.from(c.glow), 2.6, 1.6); } else c.nasc = 0; }
+    if (!deveria) { c.vis = false; c.nasc = 0; }
+    c.luas.forEach(l => { const v = TL.agora || l.ms <= t; if (v && !l.vis && animar && c.vis) pulsar(c, l.cor, 1.3, 0.8, l); l.vis = v; });
+    c.relVis = TL.agora ? c.nRel : c.repo.rels.filter(x => x.ms <= t).length;
+  });
+  if (sel && sel.tipo !== 'sol' && !sel.vis) fecharPainel();
+};
+const definirTempo = (t, animar = false) => {
+  TL.tempo = clamp(t, TL.t0, TL.t1); TL.agora = TL.tempo >= TL.t1 - 1000;
+  TL.idx = TL.asc.findIndex(e => e.ms > TL.tempo); if (TL.idx < 0) TL.idx = TL.asc.length;
+  aplicarTempo(animar); atualizarCursor(); desenharHisto();
+};
+const tocar = () => {
+  if (TL.tocando) { TL.tocando = false; atualizarCursor(); return; }
+  if (TL.agora) { definirTempo(TL.t0); TL.prog = 0; } else TL.prog = progDeTempo(TL.tempo);
+  fecharPainel(); TL.tocando = true; ocioso = 99; atualizarCursor();
+};
+const passoTempo = dt => {
+  if (!TL.tocando) return;
+  TL.prog += dt / 28;
+  const t = TL.prog >= 1 ? TL.t1 : tempoDeProg(TL.prog);
+  TL.tempo = t; TL.agora = TL.prog >= 1;
+  while (TL.idx < TL.asc.length && TL.asc[TL.idx].ms <= t) dispararEvento(TL.asc[TL.idx++]);
+  aplicarTempo(true);
+  if (TL.agora) { TL.tocando = false; noticiar('Sistema completo: ' + plural(EST.proprios.length, 'repositório', 'repositórios') + ', ' + plural(EST.eventos.length, 'evento', 'eventos') + '.', '#f6b84b'); }
+  atualizarCursor(); desenharHisto();
+};
+const dispararEvento = e => {
+  const c = CORPOS.find(x => x.repo.nome === e.repo);
+  const cor = hexRgb(corEvento(e));
+  if (c && c.vis) {
+    pulsar(c, cor, e.tipo === 'release' ? 3.2 : 2.2, e.tipo === 'release' ? 1.6 : 1.1);
+    if (e.tipo === 'push' || e.tipo === 'release') faiscas.push({c, t0: performance.now(), dur: 900, cor});
+  }
+  noticiar(dfCurta.format(e.ms) + ' · ' + e.repo + ' · ' + textoEvento(e), corEvento(e), e);
+};
+let ultimaNoticia = 0;
+const noticiar = (texto, cor, e) => {
+  const agoraMs = performance.now();
+  const box = $('#ticker');
+  if (e && agoraMs - ultimaNoticia < 260 && box.lastElementChild) { const s = box.lastElementChild.querySelector('span'); if (s) { s.textContent = textoEvento(e); box.lastElementChild.querySelector('b').textContent = dfCurta.format(e.ms) + ' · ' + e.repo; } return; }
+  ultimaNoticia = agoraMs;
+  const p = document.createElement('p');
+  if (e) p.innerHTML = `<i style="background:${cor}"></i><b>${esc(dfCurta.format(e.ms) + ' · ' + e.repo)}</b><span>${esc(textoEvento(e))}</span>`;
+  else p.innerHTML = `<i style="background:${cor}"></i><span>${esc(texto)}</span>`;
+  box.appendChild(p);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(() => { p.classList.add('sai'); setTimeout(() => p.remove(), 520); }, 4200);
+};
+const pulsar = (c, cor, tam, dur, lua) => { if (!reduzido) pulsos.push({c, lua, cor, tam, dur: dur * 1000, t0: performance.now()}); };
+
+/* ---------- rótulos ---------- */
+const ROT = new Map();
+const montarRotulos = () => {
+  const box = $('#rotulos'); box.innerHTML = ''; ROT.clear();
+  [SOL, ...CORPOS].forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'rot' + (c.tipo === 'sol' ? ' sol' : '');
+    const nome = c.tipo === 'sol' ? EST.D.perfil.login : c.repo.nome;
+    const sub = c.tipo === 'sol' ? 'perfil' : c.tipo === 'cometa' ? 'fork' + (c.repo.pai ? ' de ' + c.repo.pai : '') : (c.repo.principal || '—') + ', push ' + relativo(c.repo.msPush);
+    b.innerHTML = `<span class="n">${esc(nome)}</span><span class="s">${esc(sub)}</span>`;
+    b.setAttribute('aria-label', nome + (c.tipo === 'sol' ? ', perfil' : ', ' + sub));
+    b.addEventListener('click', ev => { ev.stopPropagation(); selecionar(c); });
+    b.addEventListener('pointerenter', () => { sobre = c; });
+    b.addEventListener('pointerleave', () => { if (sobre === c) sobre = null; });
+    box.appendChild(b);
+    ROT.set(c, {el: b, w: 0, h: 0, estado: ''});
+  });
+};
+const atualizarRotulos = () => {
+  const cands = [SOL, ...CORPOS];
+  const sol = SOL.tela;
+  const lista = cands.map(c => {
+    const r = ROT.get(c); if (!r) return null;
+    const ativo = c === sel || c === sobre;
+    const fora = !!filtro && c.tipo !== 'sol' && (c.tipo === 'cometa' || !c.repo.langs.some(l => l.n === filtro));
+    const estado = (ativo ? 'a' : '') + (fora ? 'f' : '');
+    if (estado !== r.estado) { r.el.classList.toggle('ativo', ativo); r.el.classList.toggle('apagado', estado.includes('f')); r.estado = estado; r.w = 0; }
+    return {c, r, ativo, prio: c === sel ? 1e9 : c === sobre ? 1e8 : (c.tela ? c.tela.r : 0) + (c.tipo === 'sol' ? 1e6 : 0) + (filtro && !fora && c.tipo !== 'sol' ? 1e5 : 0)};
+  }).filter(Boolean).sort((a, b) => b.prio - a.prio);
+  const usados = [];
+  if (sol) usados.push({x: sol.x - sol.r * 0.9, y: sol.y - sol.r * 0.9, w: sol.r * 1.8, h: sol.r * 1.8});
+  lista.forEach(({c, r, ativo}) => {
+    const t = c.tela;
+    let ok = !!t && c.vis && t.x > -40 && t.x < W + 40 && t.y > -40 && t.y < H + 40;
+    if (ok && c.tipo !== 'sol' && sol && t.w > sol.w && Math.hypot(t.x - sol.x, t.y - sol.y) < sol.r * 1.05) ok = false;
+    if (ok && !ativo && c.tipo !== 'sol' && t.r < 1.6) ok = false;
+    if (!ok) { if (!r.el.classList.contains('oculto')) r.el.classList.add('oculto'); return; }
+    if (!r.w) { r.w = r.el.offsetWidth; r.h = r.el.offsetHeight; }
+    let x = clamp(t.x - r.w / 2, 8, W - r.w - 8), y = c.tipo === 'sol' ? t.y + t.r + 10 : t.y - t.r - r.h - 6;
+    const caixa = {x, y, w: r.w, h: r.h};
+    const bate = q => usados.some(u => q.x < u.x + u.w && q.x + q.w > u.x && q.y < u.y + u.h && q.y + q.h > u.y);
+    if (!ativo && bate(caixa)) { caixa.y = t.y + t.r + 6; if (bate(caixa)) { r.el.classList.add('oculto'); return; } }
+    usados.push(caixa);
+    r.el.classList.remove('oculto');
+    r.el.style.transform = `translate3d(${caixa.x.toFixed(1)}px,${caixa.y.toFixed(1)}px,0)`;
+  });
+  const m = $('#mira');
+  if (sel && sel.tela && sel.vis) {
+    const s = Math.max(28, sel.tela.r * 2 + 22);
+    m.style.width = m.style.height = s + 'px';
+    m.style.transform = `translate3d(${(sel.tela.x - s / 2).toFixed(1)}px,${(sel.tela.y - s / 2).toFixed(1)}px,0)`;
+    m.classList.add('on');
+  } else m.classList.remove('on');
+};
+
+/* ---------- atualização da cena ---------- */
+const atualizarCorpos = (dt) => {
+  const agoraMs = performance.now();
+  CORPOS.forEach(c => {
+    if (c.tipo === 'planeta') c.pos = posPlaneta(c, c.fase - c.omega * tSim);
+    else { const p = posCometa(c, tSim), p2 = posCometa(c, tSim + 0.4); c.vel = [p2[0] - p[0], p2[1] - p[1], p2[2] - p[2]]; c.pos = p; }
+    c.esc = c.nasc ? (() => { const k = clamp((agoraMs - c.nasc) / 900, 0, 1); return k >= 1 ? 1 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); })() : 1;
+    if (c.nasc && agoraMs - c.nasc > 900) c.nasc = 0;
+    c.rot = mul3(c.tiltM, rotY(tSim * c.spinVel));
+    c.luas.forEach(l => { const a = l.fase + l.vel * tSim, x = Math.cos(a) * l.orb, y = Math.sin(a) * l.orb; l.pos = [c.pos[0] + l.u[0] * x + l.v[0] * y, c.pos[1] + l.u[1] * x + l.v[1] * y, c.pos[2] + l.u[2] * x + l.v[2] * y]; });
+  });
+};
+const atualizarCamera = dt => {
+  if (!arrasto) { cam.yaw += cam.vYaw * dt; cam.pitch += cam.vPitch * dt; const k = Math.exp(-dt * 3.2); cam.vYaw *= k; cam.vPitch *= k; }
+  if (cam.pitchAlvo != null) { cam.pitch += (cam.pitchAlvo - cam.pitch) * (1 - Math.exp(-dt * 3)); if (Math.abs(cam.pitchAlvo - cam.pitch) < 0.002) cam.pitchAlvo = null; }
+  cam.pitch = clamp(cam.pitch, 0.05, 1.45);
+  ocioso += dt;
+  if (!reduzido && !arrasto && ocioso > 7) cam.yaw += dt * (cam.foco ? 0.05 : 0.022);
+  const alvo = cam.foco && cam.foco.vis ? cam.foco.pos : [0, 0, 0];
+  const k = 1 - Math.exp(-dt * 4.2);
+  cam.alvo = cam.alvo.map((v, i) => v + (alvo[i] - v) * k);
+  cam.dist += (cam.distAlvo - cam.dist) * (1 - Math.exp(-dt * 3));
+  cam.desl = cam.desl.map((v, i) => v + (cam.deslAlvo[i] - v) * (1 - Math.exp(-dt * 6)));
+};
+const projetarTudo = () => {
+  SOL.tela = (() => { const p = projetar(SOL.pos); return p ? {...p, r: raioTela(SOL.R, p.w)} : null; })();
+  CORPOS.forEach(c => { const p = c.vis ? projetar(c.pos) : null; c.tela = p ? {...p, r: raioTela(c.R * c.esc, p.w)} : null; });
+};
+
+/* ---------- desenho ---------- */
+const COR_ORBITA = [0.93, 0.90, 0.84], COR_SEL = [0.965, 0.72, 0.29];
+const desenhar = () => {
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0.02, 0.027, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  usar(P.fundo); atrib(P.fundo, 'aC', MALHA.tri, 2); gl.uniform2f(U(P.fundo, 'uRes'), cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  usar(P.neb); atrib(P.neb, 'aC', MALHA.quad, 2);
+  gl.uniformMatrix4fv(U(P.neb, 'uVR'), false, VR); gl.uniformMatrix4fv(U(P.neb, 'uP'), false, PROJ);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TEX); gl.uniform1i(U(P.neb, 'uTex'), 0);
+  NEBULOSAS.forEach(n => { const l = Math.hypot(...n.d); gl.uniform3f(U(P.neb, 'uDir'), n.d[0] / l, n.d[1] / l, n.d[2] / l); gl.uniform1f(U(P.neb, 'uTam'), n.tam); gl.uniform3fv(U(P.neb, 'uCor'), n.cor); gl.uniform1f(U(P.neb, 'uAlfa'), n.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
+  usar(P.est); atrib(P.est, 'aD', ESTRELAS, 3, 24, 0); atrib(P.est, 'aI', ESTRELAS, 3, 24, 12);
+  gl.uniformMatrix4fv(U(P.est, 'uVR'), false, VR); gl.uniformMatrix4fv(U(P.est, 'uP'), false, PROJ); gl.uniform1f(U(P.est, 'uT'), tSim); gl.uniform1f(U(P.est, 'uPx'), DPR);
+  gl.drawArrays(gl.POINTS, 0, N_EST);
+  gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  usar(P.sol); atrib(P.sol, 'aPos', MALHA.alta.vb, 3); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, MALHA.alta.ib);
+  gl.uniformMatrix4fv(U(P.sol, 'uVP'), false, VP); gl.uniformMatrix4fv(U(P.sol, 'uM'), false, modelo([0, 0, 0], rotY(tSim * 0.03), SOL_R));
+  gl.uniformMatrix3fv(U(P.sol, 'uN'), false, new Float32Array(rotY(tSim * 0.03))); gl.uniform3fv(U(P.sol, 'uCam'), OLHO); gl.uniform1f(U(P.sol, 'uT'), tSim);
+  gl.drawElements(gl.TRIANGLES, MALHA.alta.n, gl.UNSIGNED_SHORT, 0);
+  usar(P.plan); atrib(P.plan, 'aPos', MALHA.alta.vb, 3); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, MALHA.alta.ib);
+  gl.uniformMatrix4fv(U(P.plan, 'uVP'), false, VP); gl.uniform3fv(U(P.plan, 'uCam'), OLHO); gl.uniform1f(U(P.plan, 'uT'), tSim);
+  const ehApagado = c => !!filtro && (c.tipo !== 'planeta' || !c.repo.langs.some(l => l.n === filtro));
+  CORPOS.forEach(c => {
+    if (!c.vis) return;
+    gl.uniformMatrix4fv(U(P.plan, 'uM'), false, modelo(c.pos, c.rot, c.R * c.esc));
+    gl.uniformMatrix3fv(U(P.plan, 'uN'), false, new Float32Array(c.rot));
+    gl.uniform3fv(U(P.plan, 'uCols'), c.fx.cols); gl.uniform1fv(U(P.plan, 'uLim'), c.fx.lims); gl.uniform1f(U(P.plan, 'uNB'), c.fx.n);
+    gl.uniform1f(U(P.plan, 'uSeed'), c.seed); gl.uniform1f(U(P.plan, 'uRocky'), c.rocky); gl.uniform3fv(U(P.plan, 'uGlow'), c.glow);
+    gl.uniform1f(U(P.plan, 'uHi'), (c === sel ? 0.9 : c === sobre ? 0.6 : 0) + (filtro && !ehApagado(c) ? 0.6 : 0));
+    gl.uniform1f(U(P.plan, 'uDim'), ehApagado(c) ? 0.85 : 0); gl.uniform1f(U(P.plan, 'uEmis'), c.tipo === 'cometa' ? 0.35 : c.atividade * 0.05);
+    gl.drawElements(gl.TRIANGLES, MALHA.alta.n, gl.UNSIGNED_SHORT, 0);
+  });
+  atrib(P.plan, 'aPos', MALHA.baixa.vb, 3); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, MALHA.baixa.ib);
+  gl.uniform1f(U(P.plan, 'uNB'), 1); gl.uniform1f(U(P.plan, 'uRocky'), 1); gl.uniform1f(U(P.plan, 'uHi'), 0); gl.uniform1f(U(P.plan, 'uEmis'), 0.04);
+  const colsLua = new Float32Array(18), I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  CORPOS.forEach(c => {
+    if (!c.vis || !c.luas.length) return;
+    gl.uniform1f(U(P.plan, 'uDim'), ehApagado(c) ? 0.85 : 0);
+    c.luas.forEach((l, j) => {
+      if (!l.vis) return;
+      colsLua.set(l.cor, 0); gl.uniform3fv(U(P.plan, 'uCols'), colsLua); gl.uniform3fv(U(P.plan, 'uGlow'), l.cor); gl.uniform1f(U(P.plan, 'uSeed'), j * 3.1);
+      gl.uniformMatrix4fv(U(P.plan, 'uM'), false, modelo(l.pos, I3, l.r * c.esc)); gl.uniformMatrix3fv(U(P.plan, 'uN'), false, new Float32Array(I3));
+      gl.drawElements(gl.TRIANGLES, MALHA.baixa.n, gl.UNSIGNED_SHORT, 0);
+    });
+  });
+  gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  usar(P.lin); gl.uniformMatrix4fv(U(P.lin, 'uVP'), false, VP);
+  CORPOS.forEach(c => {
+    if (!c.vis || !c.buf) return;
+    atrib(P.lin, 'aP', c.buf, 4);
+    const destaque = c === sel ? 0.5 : c === sobre ? 0.3 : ehApagado(c) ? 0.035 : c.tipo === 'cometa' ? 0.2 : 0.1;
+    gl.uniform3fv(U(P.lin, 'uCor'), c === sel ? COR_SEL : c.tipo === 'cometa' ? [0.62, 0.83, 1] : COR_ORBITA); gl.uniform1f(U(P.lin, 'uAlfa'), destaque); gl.uniform1f(U(P.lin, 'uTrac'), c.tipo === 'cometa' ? 1 : 0);
+    gl.drawArrays(gl.LINE_LOOP, 0, c.nPts);
+  });
+  usar(P.anel); atrib(P.anel, 'aAR', MALHA.anel.b, 2); gl.uniformMatrix4fv(U(P.anel, 'uVP'), false, VP);
+  CORPOS.filter(c => c.vis && c.nRel && (c.relVis ?? c.nRel) > 0).sort((a, b) => (b.tela ? b.tela.w : 0) - (a.tela ? a.tela.w : 0)).forEach(c => {
+    gl.uniformMatrix4fv(U(P.anel, 'uM'), false, modelo(c.pos, c.tiltM, c.esc));
+    gl.uniform1f(U(P.anel, 'uIn'), c.anelIn); gl.uniform1f(U(P.anel, 'uOut'), c.anelOut); gl.uniform1f(U(P.anel, 'uNA'), c.nRel); gl.uniform1f(U(P.anel, 'uVis'), c.relVis ?? c.nRel);
+    gl.uniform3fv(U(P.anel, 'uCor'), c.anelCor); gl.uniform1f(U(P.anel, 'uAlfa'), ehApagado(c) ? 0.15 : 0.72);
+    gl.uniform3fv(U(P.anel, 'uNorm'), ap3(c.tiltM, [0, 1, 0])); gl.uniform1f(U(P.anel, 'uSeed'), c.seed); gl.uniform3fv(U(P.anel, 'uPC'), c.pos); gl.uniform1f(U(P.anel, 'uPR'), c.R * c.esc);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, MALHA.anel.n);
+  });
+  gl.blendFunc(gl.ONE, gl.ONE);
+  usar(P.bil); atrib(P.bil, 'aC', MALHA.quad, 2);
+  gl.uniformMatrix4fv(U(P.bil, 'uV'), false, VIEW); gl.uniformMatrix4fv(U(P.bil, 'uP'), false, PROJ); gl.uniform1f(U(P.bil, 'uT'), tSim);
+  const bil = (cen, tam, cor, alfa, modo) => { gl.uniform3fv(U(P.bil, 'uCen'), cen); gl.uniform1f(U(P.bil, 'uTam'), tam); gl.uniform3fv(U(P.bil, 'uCor'), cor); gl.uniform1f(U(P.bil, 'uAlfa'), alfa); gl.uniform1f(U(P.bil, 'uModo'), modo); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  bil([0, 0, 0], SOL_R * 13, [1.0, 0.55, 0.22], 0.16, 0);
+  bil([0, 0, 0], SOL_R * 5.4, [1.0, 0.72, 0.34], 0.95, 1);
+  CORPOS.forEach(c => {
+    if (!c.vis) return;
+    const ap = ehApagado(c);
+    let a = 0.05 + c.atividade * 0.34 + (c === sel ? 0.32 : c === sobre ? 0.2 : 0) + (filtro && !ap ? 0.25 : 0);
+    if (ap) a = 0.015;
+    if (c.tipo === 'cometa') bil(c.pos, 15, [0.55, 0.8, 1], 0.55, 0);
+    else bil(c.pos, c.R * c.esc * 3.2, c.glow, a, 0);
+  });
+  const agoraMs = performance.now();
+  for (let i = pulsos.length - 1; i >= 0; i--) {
+    const p = pulsos[i], k = (agoraMs - p.t0) / p.dur;
+    if (k >= 1) { pulsos.splice(i, 1); continue; }
+    const cen = p.lua ? p.lua.pos : p.c.pos, R = p.lua ? p.lua.r * 3 : p.c.R;
+    bil(cen, R * (1.2 + p.tam * k), p.cor, (1 - k) * 0.9, 2);
+    if (k < 0.35) bil(cen, R * 2.4, p.cor, (0.35 - k) * 1.6, 0);
+  }
+  let np = 0;
+  const parte = (p, cor, a, s) => { if (np >= MAX_PART) return; partDados.set([p[0], p[1], p[2], cor[0], cor[1], cor[2], a, s], np * 8); np++; };
+  CORPOS.forEach(c => {
+    if (c.tipo !== 'cometa' || !c.vis) return;
+    const d = Math.hypot(...c.pos) || 1, fora = c.pos.map(v => v / d), vl = Math.hypot(...c.vel) || 1, vn = c.vel.map(v => v / vl);
+    const L = clamp(16000 / d, 34, 190) * c.esc;
+    let p1 = [fora[1] * vn[2] - fora[2] * vn[1], fora[2] * vn[0] - fora[0] * vn[2], fora[0] * vn[1] - fora[1] * vn[0]]; const l1 = Math.hypot(...p1) || 1; p1 = p1.map(v => v / l1);
+    const p2 = [fora[1] * p1[2] - fora[2] * p1[1], fora[2] * p1[0] - fora[0] * p1[2], fora[0] * p1[1] - fora[1] * p1[0]];
+    c.cauda.forEach((q, k) => {
+      const s = (q.s + tSim * 0.09) % 1, poeira = k % 2 === 0;
+      const dir = poeira ? fora.map((v, i) => v - vn[i] * 0.55 * s) : fora;
+      const larg = (poeira ? 16 : 5) * s;
+      const pos = c.pos.map((v, i) => v + dir[i] * s * L * (poeira ? 0.8 : 1) + p1[i] * (q.a - 0.5) * larg + p2[i] * (q.b - 0.5) * larg);
+      parte(pos, poeira ? [1.0, 0.88, 0.7] : [0.55, 0.75, 1.0], Math.pow(1 - s, 1.5) * (poeira ? 0.42 : 0.5), (poeira ? 4.2 : 2.6) * (1 - s * 0.5) + 0.8);
+    });
+  });
+  for (let i = faiscas.length - 1; i >= 0; i--) {
+    const f = faiscas[i], k = (agoraMs - f.t0) / f.dur;
+    if (k >= 1 || !f.c.vis) { faiscas.splice(i, 1); continue; }
+    const a = f.c.pos, ctrl = [a[0] * 0.5, a[1] * 0.5 + Math.hypot(...a) * 0.25 + 20, a[2] * 0.5];
+    for (let j = 0; j < 10; j++) {
+      const t = clamp(k - j * 0.025, 0, 1), u = 1 - t;
+      const p = [0, 1, 2].map(ix => u * u * 0 + 2 * u * t * ctrl[ix] + t * t * a[ix]);
+      parte(p, f.cor, (1 - j / 10) * 0.9, 5 - j * 0.35);
+    }
+  }
+  if (np) {
+    usar(P.par); gl.bindBuffer(gl.ARRAY_BUFFER, PART); gl.bufferSubData(gl.ARRAY_BUFFER, 0, partDados.subarray(0, np * 8));
+    atrib(P.par, 'aP', PART, 3, 32, 0); atrib(P.par, 'aC', PART, 4, 32, 12); atrib(P.par, 'aS', PART, 1, 32, 28);
+    gl.uniformMatrix4fv(U(P.par, 'uVP'), false, VP); gl.uniform1f(U(P.par, 'uFoco'), PROJ[5] * cv.height / 2);
+    gl.drawArrays(gl.POINTS, 0, np);
+  }
+  gl.depthMask(true); gl.disable(gl.BLEND);
+};
+
+/* ---------- seleção, painel e navegação ---------- */
+const painel = $('#painel');
+const ehCelular = () => innerWidth <= 760;
+const ajustarDeslocamento = () => {
+  if (!painel.classList.contains('aberto')) { cam.deslAlvo = deslBase(); return; }
+  if (ehCelular()) cam.deslAlvo = [0, -painel.offsetHeight / H];
+  else cam.deslAlvo = [(painel.offsetWidth + 16) / W, 0];
+};
+const distFoco = c => c.tipo === 'sol' ? distAjuste() : clamp(c.ext * 7 + 30, 70, 900) * (ehCelular() ? 1.5 : 1);
+const selecionar = (c, {semHash = false} = {}) => {
+  if (!c) return;
+  if (c.tipo !== 'sol' && !c.vis) definirTempo(TL.t1);
+  sel = c; ocioso = 0;
+  if (c.tipo === 'sol') { cam.foco = null; cam.distAlvo = distAjuste(); abrirPainel(painelPerfil()); }
+  else { cam.foco = c; cam.distAlvo = distFoco(c); abrirPainel(painelRepo(c)); }
+  if (!semHash) { const h = c.tipo === 'sol' ? 'perfil' : slug(c.repo.nome); if (location.hash.slice(1) !== h) { try { history.replaceState(null, '', '#' + h); } catch (err) { location.hash = h; } } }
+};
+const abrirPainel = ({mini, titulo, sub, corpo}) => {
+  $('#p-mini').src = mini; $('#p-titulo').textContent = titulo; $('#p-sub').textContent = sub || '';
+  $('#p-corpo').innerHTML = corpo; $('#p-corpo').scrollTop = 0;
+  painel.classList.add('aberto'); document.body.classList.add('com-painel');
+  $('#p-corpo').querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { const c = CORPOS.find(x => x.repo.nome === b.dataset.ir); if (c) selecionar(c); }));
+  requestAnimationFrame(ajustarDeslocamento);
+};
+const fecharPainel = () => {
+  if (!painel.classList.contains('aberto') && !sel) return;
+  painel.classList.remove('aberto'); document.body.classList.remove('com-painel');
+  sel = null; cam.foco = null; cam.distAlvo = distAjuste(); cam.deslAlvo = deslBase();
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* ignora */ } }
+};
+const navegar = passo => {
+  const lista = ordemNav(); if (!lista.length) return;
+  const i = sel && sel.tipo !== 'sol' ? lista.indexOf(sel) : -1;
+  selecionar(lista[((i < 0 ? (passo > 0 ? -1 : 0) : i) + passo + lista.length) % lista.length]);
+};
+const cifra = (v, r) => `<div><b>${esc(v)}</b><span>${esc(r)}</span></div>`;
+const barrasLing = (langs, total, max = 8) => {
+  const top = langs.filter((l, i) => i < max && (i < 3 || l.b / total >= 0.005)), resto = langs.filter(l => !top.includes(l)).reduce((s, l) => s + l.b, 0);
+  const lista = resto ? [...top, {n: 'Outras', b: resto}] : top;
+  return lista.map(l => { const pct = l.b / total * 100; const cor = l.n === 'Outras' ? '#8b949e' : hexLing(l.n); return `<div class="ling"><span><i style="background:${cor}"></i>${esc(l.n)}</span><em>${nf1.format(pct)}% · ${esc(fmtBytes(l.b))}</em><div class="tr"><i style="width:${Math.max(0.6, pct).toFixed(2)}%;background:${cor}"></i></div></div>`; }).join('');
+};
+const feedEventos = (evs, max, comRepo) => {
+  if (!evs.length) return '<p class="nota">Nenhum evento público nos últimos 90 dias.</p>';
+  let html = '', diaAnt = '';
+  const item = e => `<li><span class="pil" style="background:${corEvento(e)}">${esc(rotEvento(e))}</span><span class="t">${esc(textoEvento(e))}</span><span class="q">${comRepo ? `<span class="rp">${esc(e.repo)}</span> às ` : 'às '}${esc(dfHora.format(e.ms))}</span></li>`;
+  const bloco = lista => { let h = ''; lista.forEach(e => { const k = chaveDia(e.ms); if (k !== diaAnt) { if (diaAnt) h += '</ul>'; h += `<p class="dia">${esc(dfLonga.format(e.ms))}</p><ul class="lista-s">`; diaAnt = k; } h += item(e); }); return h + (diaAnt ? '</ul>' : ''); };
+  html += bloco(evs.slice(0, max));
+  if (evs.length > max) { diaAnt = ''; html += `<details><summary>Ver mais ${plural(evs.length - max, 'evento', 'eventos')}</summary>${bloco(evs.slice(max))}</details>`; }
+  return html;
+};
+const painelRepo = c => {
+  const r = c.repo, h = [];
+  if (r.descTexto) h.push(`<p class="desc">${esc(r.descTexto)}${r.descReadme ? ' <span class="orig">(do README)</span>' : ''}</p>`);
+  const selos = [];
+  if (r.fork) selos.push(`<span class="selo forte">fork${r.pai ? ' de ' + esc(r.pai) : ''}</span>`);
+  if (r.licenca && r.licenca !== 'NOASSERTION') selos.push(`<span class="selo">licença ${esc(r.licenca)}</span>`);
+  if (r.estrelas) selos.push(`<span class="selo">${esc(plural(r.estrelas, 'estrela', 'estrelas'))}</span>`);
+  (r.topicos || []).forEach(t => selos.push(`<span class="selo">${esc(t)}</span>`));
+  if (r.issues_abertas) selos.push(`<span class="selo">${esc(plural(r.issues_abertas, 'issue aberta', 'issues abertas'))}</span>`);
+  if (selos.length) h.push(`<div class="selos">${selos.join('')}</div>`);
+  const merged = r.prs.filter(p => p.estado === 'merged').length;
+  h.push('<div class="cifras">' + [
+    cifra(fmtBytes(r.bytes), r.fork ? 'de código (do original)' : 'de código'),
+    cifra(r.commits != null ? nf.format(r.commits) : '—', r.fork ? 'commits (não contados)' : 'commits no ' + (r.branch || 'main')),
+    cifra(r.fork ? '—' : nf.format(r.prsTotal || 0), r.prsTotal === 1 ? (merged ? 'PR, mesclado' : 'pull request') : r.prsTotal && merged === r.prsTotal ? 'PRs, todos mesclados' : 'pull requests'),
+    cifra(nf.format(r.rels.length), r.rels.length === 1 ? 'release' : 'releases'),
+    cifra(nf.format(r.evs.length), 'eventos em 90 dias'),
+    cifra(fmtKB(r.tamanho_kb || 0), 'ocupados no GitHub')
+  ].join('') + '</div>');
+  h.push(`<p class="datas">Criado em ${esc(dfLonga.format(r.msCriado))}. Último push ${esc(relativo(r.msPush))}, em ${esc(dfCurtaAno.format(r.msPush))} às ${esc(dfHora.format(r.msPush))}.</p>`);
+  if (c.tipo === 'planeta') h.push(`<p class="nota">Órbita ${CORPOS.filter(x => x.tipo === 'planeta').indexOf(c) + 1} de ${CORPOS.filter(x => x.tipo === 'planeta').length}, contando a partir do sol.</p>`);
+  if (r.fork) h.push('<p class="nota">Forks ficam fora das contas de código e linguagens do perfil.</p>');
+  if (r.langs.length) h.push(`<h3 class="sec">Linguagens <small>${esc(plural(r.langs.length, 'linguagem', 'linguagens'))}</small></h3>` + barrasLing(r.langs, r.bytes || 1));
+  if (r.rels.length) h.push(`<h3 class="sec">Releases</h3><ul class="lista-s">` + r.rels.slice().reverse().map(x => `<li><span class="pil" style="background:#f2efe6">${esc(x.tag || 'release')}</span><span class="t">${esc(x.nome || x.tag)}</span><span class="q">${esc(dfLonga.format(x.ms))}</span></li>`).join('') + '</ul>');
+  if (r.prs.length) {
+    const prs = r.prs.slice().reverse();
+    const li = p => `<li><span class="pil" style="background:${p.estado === 'merged' ? '#b49af5' : p.estado === 'open' ? '#57c26a' : '#8b949e'}">#${p.n}</span><span class="t">${esc(p.titulo)}</span><span class="q">${p.estado === 'merged' ? 'mesclado' : p.estado === 'open' ? 'aberto' : 'fechado'} em ${esc(dfCurtaAno.format(p.msF || p.msC))}</span></li>`;
+    h.push(`<h3 class="sec">Pull requests <small>${esc(plural(r.prsTotal, 'lua', 'luas'))} na cena</small></h3><ul class="lista-s">${prs.slice(0, 6).map(li).join('')}</ul>` + (prs.length > 6 ? `<details><summary>Ver os outros ${prs.length - 6}</summary><ul class="lista-s">${prs.slice(6).map(li).join('')}</ul></details>` : ''));
+  }
+  h.push(`<h3 class="sec">Atividade recente <small>${esc(plural(r.evs.length, 'evento', 'eventos'))}</small></h3>` + feedEventos(r.evs, 12, false));
+  const url = 'https://github.com/' + encodeURIComponent(EST.D.perfil.login) + '/' + encodeURIComponent(r.nome);
+  h.push(`<div class="botoes"><a class="bg" href="${esc(url)}" target="_blank" rel="noopener">Abrir no GitHub ${ICO_EXT}</a>` + (r.homepage && /^https?:\/\//.test(r.homepage) ? `<a class="bg alt" href="${esc(r.homepage)}" target="_blank" rel="noopener">Site ${ICO_EXT}</a>` : '') + (r.pai ? `<a class="bg alt" href="https://github.com/${esc(r.pai)}" target="_blank" rel="noopener">Original ${ICO_EXT}</a>` : '') + '</div>');
+  return {mini: miniatura(c), titulo: r.nome, sub: r.readme_titulo && normal(r.readme_titulo) !== normal(r.nome) ? r.readme_titulo : '', corpo: h.join('')};
+};
+const mapaAtividade = () => {
+  const hoje = inicioDia(Date.now()), d0 = new Date(hoje); d0.setDate(d0.getDate() - 7 * 13 - d0.getDay());
+  const max = Math.max(1, ...EST.porDia.values()), cores = ['rgba(236,231,218,.07)', '#4a3c1f', '#7c5f25', '#b5852c', '#f6b84b'];
+  const nivel = n => n === 0 ? 0 : n / max <= 0.12 ? 1 : n / max <= 0.3 ? 2 : n / max <= 0.6 ? 3 : 4;
+  let cel = '', meses = '', semana = 0, mesAnt = -1;
+  const d = new Date(d0);
+  while (d.getTime() <= hoje || d.getDay() !== 0) {
+    if (d.getDay() === 0) { const m = d.getMonth(); meses += `<span>${m !== mesAnt && d.getDate() <= 7 ? esc(mesCurto(d.getTime())) : ''}</span>`; if (d.getDate() <= 7) mesAnt = m; semana++; }
+    const t = d.getTime(), n = EST.porDia.get(chaveDia(t)) || 0;
+    cel += t > hoje ? '<i class="v"></i>' : `<i style="background:${cores[nivel(n)]}" title="${esc(dfCurta.format(t))}: ${esc(plural(n, 'evento', 'eventos'))}"></i>`;
+    d.setDate(d.getDate() + 1);
+  }
+  return `<div class="mapa-meses" aria-hidden="true">${meses}</div><div class="mapa" role="img" aria-label="Mapa de atividade das últimas ${semana} semanas">${cel}</div><div class="escala">menos ${cores.map(c => `<i style="background:${c}"></i>`).join('')} mais</div>`;
+};
+const painelPerfil = () => {
+  const p = EST.D.perfil, h = [];
+  const diaTop = [...EST.porDia].sort((a, b) => b[1] - a[1])[0];
+  h.push(`<p class="desc">O sol do sistema. Cada planeta é um repositório próprio, na ordem do push mais recente para o mais antigo.</p>`);
+  h.push('<div class="cifras">' + [
+    cifra(nf.format(EST.proprios.length), 'repositórios próprios'),
+    cifra(nf.format(EST.commits), 'commits nos branches principais'),
+    cifra(nf.format(EST.prs), EST.prs && EST.prsMesclados === EST.prs ? 'PRs, todos mesclados' : 'pull requests'),
+    cifra(nf.format(EST.releases), EST.releases === 1 ? 'release' : 'releases'),
+    cifra(nf.format(EST.lings.length), 'linguagens'),
+    cifra(fmtBytes(EST.bytes), 'de código próprio')
+  ].join('') + '</div>');
+  h.push(`<h3 class="sec">Atividade <small>${esc(plural(EST.eventos.length, 'evento', 'eventos'))} em ${esc(plural(EST.porDia.size, 'dia', 'dias'))}</small></h3>` + mapaAtividade());
+  if (diaTop) h.push(`<p class="nota">Dia mais movimentado: ${esc(dfLonga.format(msDeChave(diaTop[0])))}, com ${esc(plural(diaTop[1], 'evento', 'eventos'))}. A API do GitHub guarda só 90 dias de eventos.</p>`);
+  h.push(`<h3 class="sec">Linguagens do código próprio <small>sem o fork</small></h3>` + barrasLing(EST.lings, EST.bytes || 1, 8));
+  const props = EST.proprios;
+  if (props.length) {
+    const titulos = new Map();
+    const marca = (r, t) => { if (!r) return; if (!titulos.has(r)) titulos.set(r, []); titulos.get(r).push(t); };
+    marca(props[0], 'push mais recente (' + relativo(props[0].msPush) + ')');
+    const maior = props.reduce((a, b) => b.bytes > a.bytes ? b : a); marca(maior, 'mais código (' + fmtBytes(maior.bytes) + ')');
+    const mc = props.reduce((a, b) => (b.commits || 0) > (a.commits || 0) ? b : a); if (mc.commits) marca(mc, 'mais commits (' + nf.format(mc.commits) + ')');
+    const mp = props.reduce((a, b) => (b.prsTotal || 0) > (a.prsTotal || 0) ? b : a); if (mp.prsTotal) marca(mp, 'mais pull requests (' + nf.format(mp.prsTotal) + ')');
+    const ma = props.reduce((a, b) => b.msCriado < a.msCriado ? b : a); marca(ma, 'o mais antigo (' + dfCurtaAno.format(ma.msCriado) + ')');
+    const ml = props.reduce((a, b) => b.langs.length > a.langs.length ? b : a); marca(ml, 'mais linguagens (' + ml.langs.length + ')');
+    h.push('<h3 class="sec">Destaques</h3><ul class="dest">' + [...titulos].map(([r, t]) => `<li><button data-ir="${esc(r.nome)}">${esc(r.nome)}</button><br>${esc(t.join(', '))}</li>`).join('') + '</ul>');
+  }
+  h.push(`<h3 class="sec">Últimos eventos</h3>` + feedEventos(EST.eventos, 10, true));
+  h.push(`<div class="botoes"><a class="bg" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir perfil no GitHub ${ICO_EXT}</a></div>`);
+  return {mini: p.avatar || miniatura(SOL), titulo: p.login, sub: 'perfil no GitHub', corpo: h.join('')};
+};
+
+/* ---------- busca, lista e ajuda ---------- */
+const abrirVeu = id => { ['busca', 'lista', 'ajuda'].forEach(x => { $('#' + x).hidden = x !== id; }); const el = $('#' + id); const f = el.querySelector('input,button'); if (f) f.focus(); };
+const fecharVeus = () => { let algum = false; ['busca', 'lista', 'ajuda'].forEach(x => { if (!$('#' + x).hidden) { $('#' + x).hidden = true; algum = true; } }); if (algum && document.activeElement && document.activeElement.blur) document.activeElement.blur(); return algum; };
+document.querySelectorAll('.veu').forEach(v => v.addEventListener('click', e => { if (e.target === v || e.target.closest('[data-fecha]')) { v.hidden = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } }));
+let resSel = 0, resLista = [];
+const itensBusca = () => [{tipo: 'sol', nome: EST.D.perfil.login, texto: 'perfil sol ' + EST.D.perfil.login}, ...CORPOS.map(c => ({tipo: c.tipo, c, nome: c.repo.nome, texto: [c.repo.nome, c.repo.readme_titulo, c.repo.descTexto, ...c.repo.langs.map(l => l.n), c.tipo === 'cometa' ? 'fork cometa' : ''].join(' ')}))];
+const buscar = q => {
+  const ts = normal(q).split(/\s+/).filter(Boolean);
+  resLista = itensBusca().filter(it => ts.every(t => normal(it.texto).includes(t)));
+  resSel = 0;
+  const ul = $('#busca-res');
+  if (!resLista.length) { ul.innerHTML = '<li class="vazio">Nada encontrado.</li>'; return; }
+  ul.innerHTML = resLista.map((it, i) => {
+    const c = it.c, r = c && c.repo;
+    return `<li><button class="res" role="option" aria-selected="${i === resSel}" data-i="${i}"><img alt="" src="${it.tipo === 'sol' ? esc(EST.D.perfil.avatar) : miniatura(c, 68)}"><div><b>${esc(it.nome)}</b><span>${esc(it.tipo === 'sol' ? 'perfil, o sol do sistema' : (r.readme_titulo || r.descTexto || ''))}</span></div><em>${esc(it.tipo === 'sol' ? '' : 'push ' + relativo(r.msPush))}</em></button></li>`;
+  }).join('');
+  ul.querySelectorAll('.res').forEach(b => b.addEventListener('click', () => escolher(+b.dataset.i)));
+};
+const escolher = i => { const it = resLista[i]; if (!it) return; $('#busca').hidden = true; selecionar(it.tipo === 'sol' ? SOL : it.c); };
+$('#busca-in').addEventListener('input', e => buscar(e.target.value));
+$('#busca-in').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); resSel = clamp(resSel + (e.key === 'ArrowDown' ? 1 : -1), 0, resLista.length - 1); $('#busca-res').querySelectorAll('.res').forEach((b, i) => { b.setAttribute('aria-selected', String(i === resSel)); if (i === resSel) b.scrollIntoView({block: 'nearest'}); }); }
+  else if (e.key === 'Enter') { e.preventDefault(); escolher(resSel); }
+});
+const abrirBusca = () => { abrirVeu('busca'); $('#busca-in').value = ''; buscar(''); };
+const montarLista = () => {
+  const todos = [...EST.proprios, ...EST.forks];
+  $('#lista-lead').textContent = plural(EST.proprios.length, 'repositório próprio', 'repositórios próprios') + (EST.forks.length ? ' e ' + plural(EST.forks.length, 'fork', 'forks') : '') + ', do push mais recente para o mais antigo. Clique num cartão para ir até o planeta.';
+  $('#cartoes').innerHTML = todos.map(r => {
+    const c = CORPOS.find(x => x.repo === r), tot = r.bytes || 1;
+    const barra = r.langs.slice(0, 6).map(l => `<i style="width:${(l.b / tot * 100).toFixed(2)}%;background:${hexLing(l.n)}"></i>`).join('');
+    const mt = [r.commits != null && !r.fork ? `<span><strong>${nf.format(r.commits)}</strong> commits</span>` : '', r.prsTotal && !r.fork ? `<span><strong>${nf.format(r.prsTotal)}</strong> ${r.prsTotal === 1 ? 'PR' : 'PRs'}</span>` : '', r.rels.length ? `<span><strong>${nf.format(r.rels.length)}</strong> ${r.rels.length === 1 ? 'release' : 'releases'}</span>` : '', `<span>push ${esc(relativo(r.msPush))}</span>`, r.fork ? '<span>fork</span>' : ''].join('');
+    return `<li><button class="cartao" data-r="${esc(r.nome)}"><img alt="" src="${c ? miniatura(c, 112) : ''}"><b>${esc(r.nome)}</b>${r.readme_titulo && normal(r.readme_titulo) !== normal(r.nome) ? `<span class="tt">${esc(r.readme_titulo)}</span>` : ''}<p>${esc(r.descTexto || 'Sem descrição.')}</p><div><div class="mini-barra">${barra}</div><div class="mt">${mt}</div></div></button></li>`;
+  }).join('');
+  $('#cartoes').querySelectorAll('.cartao').forEach(b => b.addEventListener('click', () => { $('#lista').hidden = true; const c = CORPOS.find(x => x.repo.nome === b.dataset.r); if (c) selecionar(c); }));
+};
+
+/* ---------- entrada: mouse, toque e teclado ---------- */
+let arrasto = false, ponteiros = new Map(), inicio = null, pinca = null, ultimoClique = 0, ultimoMov = 0;
+const escolherEm = (x, y) => {
+  let melhor = null, bw = Infinity;
+  [SOL, ...CORPOS].forEach(c => {
+    const t = c.tela; if (!t || (c.tipo !== 'sol' && !c.vis)) return;
+    const d = Math.hypot(x - t.x, y - t.y);
+    if (d <= Math.max(t.r + 5, 13) && t.w < bw) { melhor = c; bw = t.w; }
+  });
+  return melhor;
+};
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ponteiros.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  ocioso = 0; esconderDica();
+  if (ponteiros.size === 1) { inicio = {x: e.clientX, y: e.clientY, t: performance.now()}; arrasto = false; cam.vYaw = cam.vPitch = 0; }
+  else if (ponteiros.size === 2) { const [a, b] = [...ponteiros.values()]; pinca = {d: Math.hypot(a.x - b.x, a.y - b.y), dist: cam.distAlvo}; arrasto = true; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ponteiros.has(e.pointerId)) {
+    if (e.pointerType === 'mouse') { sobre = escolherEm(e.clientX, e.clientY); cv.classList.toggle('sobre', !!sobre); }
+    return;
+  }
+  const ant = ponteiros.get(e.pointerId); ponteiros.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (ponteiros.size === 2 && pinca) { const [a, b] = [...ponteiros.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); cam.distAlvo = clamp(pinca.dist * pinca.d / Math.max(d, 1), 40, distAjuste() * 3.2); return; }
+  const dx = e.clientX - ant.x, dy = e.clientY - ant.y;
+  if (!arrasto && inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 5) { arrasto = true; cv.classList.add('arrasto'); }
+  if (arrasto) { cam.yaw -= dx * 0.0055; cam.pitch += dy * 0.0042; cam.vYaw = -dx * 0.0055 * 60; cam.vPitch = dy * 0.0042 * 60; cam.pitchAlvo = null; ocioso = 0; ultimoMov = performance.now(); }
+});
+const soltar = e => {
+  if (!ponteiros.has(e.pointerId)) return;
+  ponteiros.delete(e.pointerId);
+  if (ponteiros.size < 2) pinca = null;
+  if (ponteiros.size === 0) {
+    cv.classList.remove('arrasto');
+    if (!arrasto && inicio && e.type === 'pointerup') {
+      const c = escolherEm(e.clientX, e.clientY), agoraMs = performance.now();
+      if (c) selecionar(c);
+      else if (agoraMs - ultimoClique < 320) visaoGeral();
+      ultimoClique = agoraMs;
+    }
+    if (performance.now() - ultimoMov > 90) { cam.vYaw = 0; cam.vPitch = 0; }
+    arrasto = false; inicio = null;
+  }
+};
+cv.addEventListener('pointerup', soltar);
+cv.addEventListener('pointercancel', soltar);
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ponteiros.size) { sobre = null; cv.classList.remove('sobre'); } });
+cv.addEventListener('wheel', e => { e.preventDefault(); ocioso = 0; esconderDica(); const f = Math.exp(clamp(e.deltaY, -120, 120) * (e.deltaMode === 1 ? 0.05 : 0.0012)); cam.distAlvo = clamp(cam.distAlvo * f, cam.foco ? cam.foco.R * 3 + 12 : 60, distAjuste() * 3.2); }, {passive: false});
+const pitchPadrao = () => retrato() ? 0.85 : 0.5;
+const visaoGeral = () => { fecharPainel(); cam.pitchAlvo = pitchPadrao(); cam.distAlvo = distAjuste(); };
+const zoom = f => { cam.distAlvo = clamp(cam.distAlvo * f, cam.foco ? cam.foco.R * 3 + 12 : 60, distAjuste() * 3.2); ocioso = 0; };
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea') { if (e.key === 'Escape') fecharVeus(); return; }
+  const veuAberto = ['busca', 'lista', 'ajuda'].some(x => !$('#' + x).hidden);
+  if (e.key === 'Escape') { if (!fecharVeus()) visaoGeral(); return; }
+  if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); abrirBusca(); return; }
+  if (veuAberto || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target === $('#cursor')) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); TL.tocando = false; definirTempo(TL.tempo + (e.key === 'ArrowRight' ? 1 : -1) * DIA * (e.shiftKey ? 7 : 1)); return; }
+    if (e.key === 'Home') { e.preventDefault(); definirTempo(TL.t0); return; }
+    if (e.key === 'End') { e.preventDefault(); definirTempo(TL.t1); return; }
+  }
+  if (e.key === '/') { e.preventDefault(); abrirBusca(); }
+  else if (e.key === 'l' || e.key === 'L') abrirVeu('lista');
+  else if (e.key === '?' || e.key === 'h' || e.key === 'H') abrirVeu('ajuda');
+  else if (e.key === 'r' || e.key === 'R') visaoGeral();
+  else if (e.key === '+' || e.key === '=') zoom(0.8);
+  else if (e.key === '-' || e.key === '_') zoom(1.25);
+  else if (e.key === 'ArrowRight') { e.preventDefault(); navegar(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); navegar(-1); }
+  else if (e.key === ' ' && tag !== 'button' && tag !== 'a') { e.preventDefault(); tocar(); }
+});
+$('#b-busca').addEventListener('click', abrirBusca);
+$('#b-lista').addEventListener('click', () => abrirVeu('lista'));
+$('#b-ajuda').addEventListener('click', () => abrirVeu('ajuda'));
+$('#b-geral').addEventListener('click', visaoGeral);
+$('#p-fechar').addEventListener('click', fecharPainel);
+$('#p-ant').addEventListener('click', () => navegar(-1));
+$('#p-prox').addEventListener('click', () => navegar(1));
+$('#b-play').addEventListener('click', tocar);
+$('#q-data').addEventListener('click', () => { TL.tocando = false; definirTempo(TL.t1); });
+$('#pular').addEventListener('click', e => { e.preventDefault(); abrirVeu('lista'); });
+const trilha = $('#trilha'), dicaT = $('#dicaT');
+let arrastaTempo = false;
+const tempoEmX = x => { const r = trilha.getBoundingClientRect(); return TL.t0 + clamp((x - r.left) / r.width, 0, 1) * (TL.t1 - TL.t0); };
+trilha.addEventListener('pointerdown', e => { if (e.target.closest('#marcos button')) return; arrastaTempo = true; trilha.setPointerCapture(e.pointerId); TL.tocando = false; definirTempo(tempoEmX(e.clientX)); });
+trilha.addEventListener('pointermove', e => {
+  const t = tempoEmX(e.clientX), r = trilha.getBoundingClientRect(), n = EST.porDia.get(chaveDia(t)) || 0;
+  dicaT.textContent = dfCurtaAno.format(t) + (n ? ': ' + plural(n, 'evento', 'eventos') : '');
+  dicaT.style.left = clamp(e.clientX - r.left, 60, r.width - 60) + 'px'; dicaT.classList.add('on');
+  if (arrastaTempo) definirTempo(t);
+});
+const fimTempo = () => { arrastaTempo = false; };
+trilha.addEventListener('pointerup', fimTempo); trilha.addEventListener('pointercancel', fimTempo);
+trilha.addEventListener('pointerleave', () => dicaT.classList.remove('on'));
+let dicaFora = false;
+const esconderDica = () => { if (dicaFora) return; dicaFora = true; $('#dica').classList.add('sai'); setTimeout(() => { $('#dica').hidden = true; }, 900); };
+setTimeout(esconderDica, 7000);
+window.addEventListener('hashchange', () => abrirHash());
+const abrirHash = () => {
+  const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+  if (h === 'perfil') return selecionar(SOL, {semHash: true});
+  const c = CORPOS.find(x => slug(x.repo.nome) === h); if (c) selecionar(c, {semHash: true});
+};
+
+/* ---------- tamanho da tela ---------- */
+const redimensionar = () => {
+  DPR = Math.min(devicePixelRatio || 1, innerWidth <= 760 ? 1.75 : 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  if (!cam.foco) cam.distAlvo = distAjuste();
+  ajustarDeslocamento(); desenharHisto();
+  ROT.forEach(r => { r.w = 0; });
+};
+let tRes = 0;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(redimensionar, 80); });
+
+/* ---------- dados ao vivo (só quando a API responde) ---------- */
+const TIPOS_API = {PushEvent: 'push', CreateEvent: 'create', PullRequestEvent: 'pr', ReleaseEvent: 'release', IssuesEvent: 'issue', PublicEvent: 'public', DeleteEvent: 'delete', WatchEvent: 'star', ForkEvent: 'fork', IssueCommentEvent: 'comment', PullRequestReviewEvent: 'review', PullRequestReviewCommentEvent: 'review'};
+const converterEvento = (e, titulos) => {
+  const p = e.payload || {}, repo = (e.repo && e.repo.name || '').split('/').pop();
+  const ev = {t: e.created_at, tipo: TIPOS_API[e.type] || String(e.type || '').replace('Event', '').toLowerCase(), repo};
+  if (e.type === 'PushEvent') { ev.ref = String(p.ref || '').replace('refs/heads/', ''); ev.sha = String(p.head || '').slice(0, 7); }
+  else if (e.type === 'CreateEvent' || e.type === 'DeleteEvent') { ev.ref_tipo = p.ref_type; ev.ref = p.ref; }
+  else if (e.type === 'PullRequestEvent') { const pr = p.pull_request || {}; ev.acao = p.action; ev.n = p.number || pr.number; ev.titulo = titulos.get(repo + '#' + ev.n) || pr.title; }
+  else if (e.type === 'ReleaseEvent') { const r = p.release || {}; ev.acao = p.action; ev.tag = r.tag_name; ev.titulo = r.name; }
+  else if (e.type === 'IssuesEvent') { const i = p.issue || {}; ev.acao = p.action; ev.n = i.number; ev.titulo = i.title; }
+  return ev;
+};
+const sondarApi = async () => {
+  if (!window.fetch || !window.AbortController) return;
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch('https://api.github.com/rate_limit', {cache: 'no-store', signal: ctl.signal}); clearTimeout(tm);
+    if (r.ok) { const j = await r.json(); apiOk = (j.resources && j.resources.core && j.resources.core.remaining) >= 20; atualizarFonte(); }
+  } catch (err) { apiOk = false; }
+};
+const aoVivo = async () => {
+  const login = EST.D.perfil.login;
+  atualizarFonte('Buscando dados novos no GitHub…');
+  const api = async p => { const r = await fetch('https://api.github.com' + p, {headers: {Accept: 'application/vnd.github+json'}}); if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? 'limite' : 'http'); return r.json(); };
+  try {
+    const [perfil, repos] = await Promise.all([api('/users/' + login), api('/users/' + login + '/repos?per_page=100&type=owner')]);
+    let evs = [];
+    for (let pg = 1; pg <= 3; pg++) { const lote = await api('/users/' + login + '/events/public?per_page=100&page=' + pg); evs = evs.concat(lote); if (lote.length < 100) break; }
+    const langs = await Promise.all(repos.map(r => api('/repos/' + login + '/' + encodeURIComponent(r.name) + '/languages')));
+    const antigos = new Map(EST.D.repos.map(r => [r.nome, r]));
+    const titulos = new Map(); EST.D.repos.forEach(r => (r.prs || []).forEach(p => titulos.set(r.nome + '#' + p.n, p.titulo)));
+    const eventos = evs.map(e => converterEvento(e, titulos));
+    const novo = {gerado: new Date().toISOString(),
+      perfil: {...EST.D.perfil, criado: perfil.created_at || EST.D.perfil.criado, repos_publicos: perfil.public_repos, seguidores: perfil.followers, seguindo: perfil.following},
+      repos: repos.map((r, i) => {
+        const a = antigos.get(r.name) || {};
+        const prsEv = new Set(eventos.filter(e => e.repo === r.name && e.tipo === 'pr').map(e => e.n));
+        const relsEv = eventos.filter(e => e.repo === r.name && e.tipo === 'release').map(e => ({tag: e.tag, nome: e.titulo || e.tag, data: e.t}));
+        const rels = [...(a.releases || [])]; relsEv.forEach(x => { if (!rels.some(y => y.tag === x.tag)) rels.push(x); });
+        return {nome: r.name, desc: r.description || '', tamanho_kb: r.size, fork: r.fork, pai: a.pai || null, criado: r.created_at, push: r.pushed_at, homepage: r.homepage || '',
+          estrelas: r.stargazers_count, forks: r.forks_count, issues_abertas: r.open_issues_count, topicos: r.topics || [], licenca: r.license ? r.license.spdx_id : null, branch: r.default_branch,
+          linguagens: Object.entries(langs[i] || {}).sort((x, y) => y[1] - x[1]), readme_titulo: a.readme_titulo || null, readme_resumo: a.readme_resumo || '',
+          commits: a.commits ?? null, prs_total: Math.max(a.prs_total || 0, prsEv.size) || (r.fork ? null : 0), prs: a.prs || [], releases: rels};
+      }),
+      eventos};
+    aoVivoEm = Date.now();
+    try { localStorage.setItem('planetario-heluiz', JSON.stringify(novo)); } catch (err) { /* sem armazenamento */ }
+    montar(novo);
+  } catch (err) {
+    atualizarFonte(err.message === 'limite' ? 'O GitHub limitou as consultas por agora. Tente de novo mais tarde.' : 'Não deu para atualizar agora. Mostrando os dados salvos.');
+    setTimeout(() => atualizarFonte(), 6000);
+  }
+};
+
+/* ---------- montagem e laço ---------- */
+const montar = D => {
+  EST = derivar(D);
+  MINI.clear();
+  const nomeSel = sel && sel.tipo !== 'sol' ? sel.repo.nome : sel ? 'sol' : null;
+  CORPOS = criarCorpos();
+  if (gl) criarBuffersOrbitas();
+  prepararTempo();
+  montarCabecalho(); montarLegenda(); montarTempo(); montarLista(); montarRotulos();
+  aplicarTempo(false);
+  sel = null; sobre = null;
+  if (nomeSel) { const c = nomeSel === 'sol' ? SOL : CORPOS.find(x => x.repo.nome === nomeSel); if (c) selecionar(c, {semHash: true}); }
+  cam.distAlvo = cam.foco ? distFoco(cam.foco) : distAjuste();
+};
+const quadro = agoraMs => {
+  const dtReal = Math.min(0.25, Math.max(0, (agoraMs - ultimo) / 1000)), dt = Math.min(0.05, dtReal); ultimo = agoraMs;
+  if (!reduzido) tSim += dt;
+  passoTempo(dtReal);
+  atualizarCorpos(dt);
+  atualizarCamera(dt);
+  matrizes();
+  projetarTudo();
+  desenhar();
+  atualizarRotulos();
+  requestAnimationFrame(quadro);
+};
+const semGL = msg => {
+  document.body.classList.add('sem3d');
+  $('#lista-lead').textContent = msg + ' ' + $('#lista-lead').textContent;
+  abrirVeu('lista');
+};
+const dadosPublicados = async () => {
+  if (!/^https?:$/.test(location.protocol) || !window.fetch || !window.AbortController) return null;
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch('dados.json', {cache: 'no-cache', signal: ctl.signal}); clearTimeout(tm);
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d && d.gerado && d.perfil && Array.isArray(d.repos) && Array.isArray(d.eventos) ? d : null;
+  } catch (err) { return null; }
+};
+const iniciar = async () => {
+let D0 = null;
+try { D0 = JSON.parse($('#dados').textContent); } catch (err) { D0 = null; }
+const publicado = await dadosPublicados();
+if (publicado && (!D0 || Date.parse(publicado.gerado) >= Date.parse(D0.gerado))) D0 = publicado;
+if (!D0) { document.body.innerHTML = '<p style="padding:24px">Os dados da página não puderam ser lidos.</p>'; return; }
+try { const salvo = JSON.parse(localStorage.getItem('planetario-heluiz') || 'null'); if (salvo && salvo.gerado && Date.parse(salvo.gerado) > Date.parse(D0.gerado) && salvo.perfil && salvo.perfil.login === D0.perfil.login) { D0 = salvo; aoVivoEm = Date.parse(salvo.gerado); } } catch (err) { /* ignora */ }
+W = innerWidth; H = innerHeight;
+let falhaGL = '';
+if (gl) { try { iniciarGL(); } catch (err) { falhaGL = 'O 3D não pôde ser iniciado neste navegador (' + String(err.message || err).slice(0, 80) + ').'; gl = null; } }
+else falhaGL = 'Este navegador não liberou o WebGL, então o 3D ficou desligado.';
+montar(D0);
+cam.pitch = W / H < 0.8 ? 0.85 : 0.5;
+redimensionar();
+cam.desl = cam.deslAlvo.slice();
+cam.dist = cam.distAlvo * 1.9; cam.yaw = -1.25;
+if (gl) {
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); semGL('O navegador interrompeu o 3D. Recarregue a página para voltar.'); });
+  abrirHash();
+  requestAnimationFrame(t => { ultimo = t; requestAnimationFrame(quadro); });
+} else {
+  semGL(falhaGL);
+}
+sondarApi();
+};
+iniciar();
+})();
+</script>
+</body>
+</html>
