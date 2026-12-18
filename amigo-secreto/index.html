@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo secreto // Natal</title>
+<meta name="claude:search" content="Sorteio de amigo secreto com visual de terminal hacker: fundo preto, texto verde neon, linhas de varredura e efeito de descriptografia. O organizador cola a lista com telefones, sorteia e envia a cada pessoa pelo WhatsApp um link individual que revela só quem ela tirou.">
+<meta name="theme-color" content="#030604">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030604;--panel:#07110a;--g:#39ff14;--gd:#1f8a0e;--c:#00e5ff;--m:#ff2bd6;--txt:#c8ffc0;--dim:#5f9a57;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
+button,input,textarea{font:inherit;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+.glow{text-shadow:0 0 6px var(--g),0 0 18px rgba(57,255,20,.45)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.22}
+header{position:relative;z-index:1;padding:34px 0 10px}
+.tag{color:var(--m);font-size:13px;letter-spacing:.5px}
+h1{font-family:VT323,monospace;font-weight:400;font-size:clamp(46px,11vw,92px);line-height:.95;margin:6px 0 4px;color:var(--g)}
+h1 .c{color:var(--c);text-shadow:0 0 8px var(--c)}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;overflow:hidden}
+.glitch::before{color:var(--m);transform:translate(2px,0);clip-path:inset(0 0 60% 0);animation:gl 3.2s infinite steps(2)}
+.glitch::after{color:var(--c);transform:translate(-2px,0);clip-path:inset(55% 0 0 0);animation:gl 2.7s infinite steps(2) reverse}
+@keyframes gl{0%,88%{transform:none;opacity:0}90%{transform:translate(3px,-1px);opacity:.8}94%{transform:translate(-3px,1px);opacity:.8}100%{opacity:0}}
+#boot{color:var(--dim);font-size:13px;min-height:5.2em;margin:10px 0 0;white-space:pre-wrap}
+#boot b{color:var(--g);font-weight:400}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--g);vertical-align:-.2em;animation:bl 1s steps(1) infinite;box-shadow:0 0 8px var(--g)}
+@keyframes bl{50%{opacity:0}}
+</style>
+<canvas id="rain"></canvas>
+<header>
+  <div class="wrap">
+    <div class="tag">// root@natal:~# ./amigo_secreto --modo=sigiloso</div>
+    <h1 class="glow"><span class="glitch" data-t="AMIGO_SECRETO">AMIGO_SECRETO</span><br><span class="c">NATAL.exe</span></h1>
+    <div id="boot"></div>
+  </div>
+</header>
+
+<style>
+.term{position:relative;z-index:1;background:var(--panel);border:1px solid var(--gd);border-radius:10px;box-shadow:0 0 0 1px rgba(57,255,20,.08),0 0 30px rgba(57,255,20,.12),inset 0 0 40px rgba(57,255,20,.04);margin:18px 0 26px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--gd);background:#040b06;font-size:12px;color:var(--dim)}
+.bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.bar i:nth-child(1){background:var(--m);box-shadow:0 0 6px var(--m)}
+.bar i:nth-child(2){background:#ffd21f}
+.bar i:nth-child(3){background:var(--g);box-shadow:0 0 6px var(--g)}
+.bar span{margin-left:6px}
+.body{padding:16px}
+.p{color:var(--g)}
+.p::before{content:"> ";color:var(--m)}
+.dica{color:var(--dim);font-size:13px;margin:4px 0 0}
+label{display:block;color:var(--c);font-size:13px;margin:14px 0 5px}
+label::before{content:"$ ";color:var(--m)}
+textarea,input{width:100%;background:#020503;color:var(--g);border:1px solid var(--gd);border-radius:6px;padding:10px 12px;caret-color:var(--g);text-shadow:0 0 4px rgba(57,255,20,.5)}
+textarea{min-height:310px;line-height:1.55;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 16px rgba(57,255,20,.35)}
+input::placeholder{color:#2f5a2a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 18px;border-radius:6px;cursor:pointer;text-decoration:none;font-weight:700;letter-spacing:.5px;background:transparent;transition:.15s}
+.btn:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.go{width:100%;margin-top:18px;font-size:18px;color:#021;background:var(--g);border:0;box-shadow:0 0 18px rgba(57,255,20,.55)}
+.go:hover{box-shadow:0 0 30px rgba(57,255,20,.9)}
+#erro{color:var(--m);margin:10px 0 0;min-height:1em}
+.warn{border:1px dashed var(--m);color:#ffc4f2;border-radius:6px;padding:10px 12px;margin:12px 0 14px;font-size:13px}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lista li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid #12301a;border-radius:6px;padding:9px 10px;background:#030905}
+.lista .id{color:var(--m);font-size:12px;width:2.4em}
+.lista .quem{flex:1 1 150px;color:var(--g)}
+.lista .tel{display:block;color:var(--dim);font-size:12px}
+.zap{color:var(--g);border:1px solid var(--g)}
+.zap:hover{background:var(--g);color:#021}
+.cp{color:var(--c);border:1px solid #0b5f6b;font-weight:400;font-size:13px}
+.st{font-size:12px;color:var(--dim);width:8.5em;text-align:right}
+li.ok{border-color:var(--gd);box-shadow:inset 3px 0 0 var(--g)}
+li.ok .st{color:var(--g)}
+.redo{margin-top:14px;color:var(--m);border:1px solid var(--m)}
+.redo:hover{background:var(--m);color:#000}
+footer{position:relative;z-index:1;color:#2d5a27;font-size:12px;padding:0 0 40px}
+</style>
+<main id="org" class="wrap">
+  <section class="term" id="passo1">
+    <div class="bar"><i></i><i></i><i></i><span>~/natal/participantes.txt</span></div>
+    <div class="body">
+      <div class="p">carregar alvos</div>
+      <p class="dica">Uma pessoa por linha: nome e telefone com DDD. Pode colar a lista do grupo do jeito que está.</p>
+      <label for="lista">participantes</label>
+      <textarea id="lista" spellcheck="false" placeholder="1. Maria – (34) 99999-0000&#10;2. João – (34) 98888-1111&#10;3. ..."></textarea>
+      <div class="grid">
+        <div><label for="valor">valor_presente</label><input id="valor" placeholder="opcional · ex.: R$ 100"></div>
+        <div><label for="data">data_troca</label><input id="data" placeholder="opcional · ex.: 24/12 na casa da Bete"></div>
+      </div>
+      <label for="base">url_publica</label>
+      <input id="base" inputmode="url" spellcheck="false">
+      <p class="dica">Endereço desta página na internet. É ele que vai dentro dos links.</p>
+      <p id="erro"></p>
+      <button class="btn go" id="btnSortear">[ EXECUTAR SORTEIO ]</button>
+    </div>
+  </section>
+
+  <section class="term" id="passo2" hidden>
+    <div class="bar"><i></i><i></i><i></i><span>~/natal/transmissao.log</span></div>
+    <div class="body">
+      <div class="p">sorteio concluído · enviar pacotes</div>
+      <p class="dica">“Enviar” abre o WhatsApp no número da pessoa com a mensagem pronta. A mensagem leva só o link criptografado, sem o nome sorteado.</p>
+      <div class="warn">⚠ Para não saber de ninguém, abra só o SEU link. Os outros, apenas envie.</div>
+      <ul class="lista" id="envios"></ul>
+      <button class="btn redo" id="btnRefazer">[ refazer sorteio ]</button>
+    </div>
+  </section>
+</main>
+
+<style>
+#rev{position:relative;z-index:1}
+.ola{font-family:VT323,monospace;font-size:clamp(38px,9vw,64px);line-height:1;color:var(--c);text-shadow:0 0 10px var(--c);margin:0}
+.cofre{text-align:center;padding:26px 16px 30px}
+.lock{font-family:VT323,monospace;font-size:64px;line-height:1;color:var(--m);text-shadow:0 0 14px var(--m);margin:0 0 10px}
+.abre{font-size:18px;color:#021;background:var(--g);border:0;box-shadow:0 0 22px rgba(57,255,20,.6);padding:10px 26px}
+#log{text-align:left;color:var(--dim);font-size:13px;white-space:pre-wrap;min-height:6.5em;margin:0 auto;max-width:520px}
+.prog{height:8px;border:1px solid var(--gd);border-radius:4px;max-width:520px;margin:12px auto 0;overflow:hidden}
+.prog div{height:100%;width:0;background:var(--g);box-shadow:0 0 10px var(--g)}
+.alvo{font-family:VT323,monospace;font-size:clamp(56px,17vw,120px);line-height:1;color:var(--g);margin:10px 0 4px;word-break:break-word}
+.det{color:var(--c);font-size:14px}
+</style>
+<main id="rev" class="wrap" hidden>
+  <section class="term">
+    <div class="bar"><i></i><i></i><i></i><span>~/natal/mensagem_cifrada.enc</span></div>
+    <div class="body">
+      <p class="ola" id="ola"></p>
+      <p class="dica" id="olaSub">Pacote recebido. Só você pode ver o conteúdo.</p>
+      <div class="cofre">
+        <div id="fechado">
+          <p class="lock">[🔒]</p>
+          <button class="btn abre" id="btnRevelar">[ DESCRIPTOGRAFAR ]</button>
+        </div>
+        <div id="abrindo" hidden>
+          <div id="log"></div>
+          <div class="prog"><div id="pbar"></div></div>
+        </div>
+        <div id="aberto" hidden>
+          <div class="p" style="text-align:left;max-width:520px;margin:0 auto">acesso concedido · seu amigo secreto é</div>
+          <div class="alvo glow" id="tirou"></div>
+          <div class="det" id="detalhes"></div>
+        </div>
+      </div>
+      <p class="dica" style="text-align:center">🤫 Não mostre para ninguém. Guarde esta mensagem para consultar depois.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">// heluiz.github.io · sorteio feito no navegador, sem servidor e sem cadastro</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = new TextEncoder().encode("natal-hx-2026");
+const LS = "amigo-secreto-v1";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+
+// ---------- chuva de caracteres ----------
+const cv = $("rain"), cx = cv.getContext("2d");
+let cols = [], fs = 16;
+function size(){ cv.width = innerWidth; cv.height = innerHeight; cols = Array(Math.ceil(cv.width / fs)).fill(0).map(() => Math.random() * -50); }
+size(); addEventListener("resize", size);
+const glyphs = "アイウエオカキクケコ01ナタル🎄0123456789ABCDEF<>/#$";
+function rain(){
+  cx.fillStyle = "rgba(3,6,4,.12)"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.font = fs + "px monospace";
+  cols.forEach((y, i) => {
+    cx.fillStyle = Math.random() < .04 ? "#ff2bd6" : "#39ff14";
+    cx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * fs, y * fs);
+    cols[i] = y * fs > cv.height && Math.random() > .975 ? 0 : y + 1;
+  });
+}
+if (!calm) setInterval(rain, 60);
+
+// ---------- texto de boot ----------
+async function type(el, lines){
+  el.innerHTML = "";
+  for (const l of lines) {
+    const row = document.createElement("div");
+    el.appendChild(row);
+    for (let i = 0; i <= l.length; i++) { row.textContent = l.slice(0, i); await sleep(12); }
+    await sleep(120);
+  }
+  const c = document.createElement("span"); c.className = "cur"; el.lastChild.append(" ", c);
+}
+
+// ---------- codificação dos links ----------
+function encode(obj){
+  const b = new TextEncoder().encode(JSON.stringify(obj));
+  let s = ""; b.forEach((v, i) => s += String.fromCharCode(v ^ KEY[i % KEY.length]));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decode(code){
+  let s = code.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const b = Uint8Array.from(atob(s), (c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length]);
+  return JSON.parse(new TextDecoder().decode(b));
+}
+
+// ---------- tela do participante ----------
+const m = location.hash.match(/s=([A-Za-z0-9_-]+)/);
+if (m) {
+  $("org").hidden = true; $("rev").hidden = false;
+  let d = null;
+  try { d = decode(m[1]); } catch(e) {}
+  if (!d) {
+    $("ola").textContent = "ERRO 0x404";
+    $("olaSub").textContent = "Link corrompido ou incompleto. Peça para o organizador mandar de novo.";
+    $("fechado").hidden = true;
+    type($("boot"), ["[!] falha ao ler o pacote"]);
+  } else {
+    $("ola").textContent = "Olá, " + d.d + "_";
+    type($("boot"), ["[ok] conexão segura estabelecida", "[ok] pacote destinado a: " + d.d, "[..] aguardando autorização"]);
+    $("btnRevelar").addEventListener("click", async () => {
+      $("fechado").hidden = true; $("abrindo").hidden = false;
+      const log = $("log"), steps = ["> verificando assinatura........ OK", "> quebrando cifra XOR-256....... OK", "> burlando o Papai Noel......... OK", "> montando resultado............ OK"];
+      for (let i = 0; i < steps.length; i++) {
+        log.textContent += (i ? "\n" : "") + steps[i];
+        $("pbar").style.width = ((i + 1) / steps.length * 100) + "%";
+        await sleep(450);
+      }
+      $("abrindo").hidden = true; $("aberto").hidden = false;
+      const alvo = $("tirou"), nome = d.r.toUpperCase(), pool = "!<>-_\\/[]{}=+*^?#01ABCDEFXYZ";
+      for (let f = 0; f <= 24; f++) {
+        alvo.textContent = [...nome].map((ch, i) => (i < f * nome.length / 24 || ch === " ") ? ch : pool[(Math.random() * pool.length) | 0]).join("");
+        await sleep(45);
+      }
+      alvo.textContent = nome;
+      const det = [];
+      if (d.v) det.push("valor: " + d.v);
+      if (d.t) det.push("troca: " + d.t);
+      $("detalhes").textContent = det.join("  ·  ");
+    });
+  }
+} else {
+  type($("boot"), ["[ok] módulo de sorteio carregado", "[ok] links embaralhados: ativos", "[>>] aguardando lista de participantes"]);
+}
+
+// ---------- tela do organizador ----------
+const here = location.href.split("#")[0];
+$("base").value = /^https?:/.test(here) && !/claude\.ai|claudeusercontent|anthropic/.test(here) ? here : "https://heluiz.github.io/amigo-secreto/";
+
+function parse(text){
+  const out = [];
+  for (let line of text.split(/\n/)) {
+    line = line.trim();
+    if (!line) continue;
+    line = line.replace(/^\d+\s*[-.)º°]?\s*/, "");
+    const digits = (line.match(/[\d()+\s.-]{8,}$/) || [""])[0];
+    let tel = digits.replace(/\D/g, "");
+    const nome = line.slice(0, line.length - digits.length).replace(/[\s–—:,-]+$/, "").trim();
+    if (!nome) continue;
+    if (tel.startsWith("55") && tel.length >= 12) tel = tel.slice(2);
+    if (tel.length === 8 || tel.length === 9) tel = "34" + tel;
+    out.push({nome, tel});
+  }
+  return out;
+}
+
+// Sattolo: um único ciclo, ninguém tira a si mesmo
+function sortear(n){
+  const a = [...Array(n).keys()], r = new Uint32Array(1);
+  for (let i = n - 1; i > 0; i--) { crypto.getRandomValues(r); const j = r[0] % i; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function fmt(tel){
+  const r = tel.slice(2);
+  return "(" + tel.slice(0, 2) + ") " + (r.length === 9 ? r.slice(0, 5) + "-" + r.slice(5) : r.slice(0, 4) + "-" + r.slice(4));
+}
+
+function save(state){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+
+function render(state){
+  const ul = $("envios");
+  ul.innerHTML = "";
+  state.rows.forEach((row, i) => {
+    const li = document.createElement("li");
+    if (row.sent) li.classList.add("ok");
+    const id = document.createElement("span"); id.className = "id"; id.textContent = String(i + 1).padStart(2, "0");
+    const quem = document.createElement("div"); quem.className = "quem"; quem.textContent = row.nome;
+    const tel = document.createElement("span"); tel.className = "tel"; tel.textContent = fmt(row.tel); quem.appendChild(tel);
+    const st = document.createElement("span"); st.className = "st"; st.textContent = row.sent ? "[enviado]" : "[pendente]";
+    const msg = "🎄 Olá, " + row.nome + "! O sorteio do amigo secreto de Natal foi feito. 🎁\n\nAbra o seu link para ver quem você tirou (só você vai ver):\n" + row.link;
+    const zap = document.createElement("a");
+    zap.className = "btn zap"; zap.target = "_blank"; zap.rel = "noopener"; zap.textContent = "Enviar";
+    zap.href = "https://wa.me/55" + row.tel + "?text=" + encodeURIComponent(msg);
+    zap.addEventListener("click", () => { row.sent = true; li.classList.add("ok"); st.textContent = "[enviado]"; save(state); });
+    const cp = document.createElement("button");
+    cp.className = "btn cp"; cp.textContent = "copiar";
+    cp.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(msg); cp.textContent = "copiado ✓"; } catch(e) { cp.textContent = "falhou"; }
+      setTimeout(() => cp.textContent = "copiar", 1800);
+    });
+    li.append(id, quem, st, zap, cp);
+    ul.appendChild(li);
+  });
+  $("passo1").hidden = true; $("passo2").hidden = false;
+}
+
+$("btnSortear").addEventListener("click", async () => {
+  $("erro").textContent = "";
+  const ppl = parse($("lista").value);
+  if (ppl.length < 3) { $("erro").textContent = "[!] coloque pelo menos 3 pessoas"; return; }
+  const ruim = ppl.filter(p => p.tel.length < 10 || p.tel.length > 11);
+  if (ruim.length) { $("erro").textContent = "[!] confira o telefone de: " + ruim.map(p => p.nome).join(", "); return; }
+  let base = $("base").value.trim();
+  if (!/^https?:\/\//.test(base)) { $("erro").textContent = "[!] a url precisa começar com https://"; return; }
+  base = base.split("#")[0];
+  $("btnSortear").textContent = "[ EMBARALHANDO... ]";
+  await sleep(700);
+  const perm = sortear(ppl.length), v = $("valor").value.trim(), t = $("data").value.trim();
+  const state = {rows: ppl.map((p, i) => ({nome: p.nome, tel: p.tel, sent: false, link: base + "#s=" + encode({d: p.nome, r: ppl[perm[i]].nome, v, t})}))};
+  save(state); render(state);
+  $("btnSortear").textContent = "[ EXECUTAR SORTEIO ]";
+  type($("boot"), ["[ok] " + ppl.length + " participantes", "[ok] sorteio sem ninguém tirar a si mesmo", "[>>] pronto para transmitir"]);
+});
+
+$("btnRefazer").addEventListener("click", () => {
+  const b = $("btnRefazer");
+  if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "[ confirmar? links enviados deixam de valer ]"; return; }
+  try { localStorage.removeItem(LS); } catch(e) {}
+  b.dataset.ok = ""; b.textContent = "[ refazer sorteio ]";
+  $("passo2").hidden = true; $("passo1").hidden = false;
+});
+
+if (!m) {
+  try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && s.rows && s.rows.length) render(s); } catch(e) {}
+}
+}
+</script>
+</body>
+</html>
